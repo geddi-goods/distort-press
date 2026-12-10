@@ -52,7 +52,7 @@ button,select,input{font:inherit;color:inherit}
 
 .work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;min-height:0;padding-bottom:16px}
 .stage{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--stage);border-radius:8px;position:relative}
-.wrap{flex:1;min-height:0;display:grid;place-items:center;padding:20px;position:relative}
+.wrap{flex:1;min-height:0;display:grid;place-items:center;place-items:safe center;padding:20px;position:relative;overflow:auto}
 #view{display:block;outline:1px solid var(--line2);outline-offset:0;background:#fff}
 #view.orbit{cursor:grab;touch-action:none}
 #view.orbit:active{cursor:grabbing}
@@ -60,6 +60,12 @@ button,select,input{font:inherit;color:inherit}
 #brushOv{position:absolute;left:0;top:0;pointer-events:none}
 .btn[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 #brushBody{display:flex;flex-direction:column;gap:8px}
+.whrow{grid-column:2 / 4;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.whrow .txt{width:0;flex:1;padding:4px 8px;font-size:12px}
+.zoom{display:inline-flex;align-items:center;gap:2px}
+.zoom .btn{min-width:30px;justify-content:center}
+#folderBtn{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.ovbox .prm{grid-template-columns:110px minmax(0,1fr) 48px}
 .swlab{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer}
 .drop{position:absolute;inset:10px;border:2px dashed var(--accent);border-radius:8px;display:grid;place-items:center;text-align:center;padding:16px;
   font-family:var(--f-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--stage) 80%,transparent)}
@@ -187,6 +193,7 @@ input[type=range]{accent-color:var(--accent)}
           <option value="900x4">900 px → 3600 px, crisp pixels</option>
         </optgroup>
         <optgroup label="Full resolution">
+          <option value="canvas" id="exportCanvasOpt">Canvas size</option>
           <option value="1200">1200 px</option>
           <option value="2400" selected>2400 px</option>
           <option value="3600">3600 px</option>
@@ -194,6 +201,8 @@ input[type=range]{accent-color:var(--accent)}
         </optgroup>
       </select>
       <button id="exportBtn" class="btn primary" type="button">Export PNG</button>
+      <button id="svgBtn" class="btn" type="button" title="Traced vector copy of the preview">Export SVG</button>
+      <span class="uchip" id="folderChip"><button type="button" id="folderBtn" title="Pick a folder. Each export is saved in a subfolder named after the day.">Output folder…</button><button type="button" class="x" id="folderX" aria-label="Stop saving to this folder" hidden>✕</button></span>
     </div>
   </header>
 
@@ -209,6 +218,7 @@ input[type=range]{accent-color:var(--accent)}
         <button id="reseedBtn" class="btn ghost small" type="button">Reseed randomness</button>
         <button id="reliefBtn" class="btn ghost small" type="button" title="Brightness becomes height">Make 3D relief</button>
         <button id="brushBtn" class="btn ghost small" type="button" aria-pressed="false" title="Paint on the picture (B)">Brush</button>
+        <span class="zoom" role="group" aria-label="View zoom"><button class="btn ghost small" id="zOut" type="button" aria-label="Zoom out">−</button><button class="btn ghost small" id="zFit" type="button" title="Fit to the window (0)">Fit</button><button class="btn ghost small" id="zIn" type="button" aria-label="Zoom in">+</button></span>
         <span class="status" id="status">–</span>
       </div>
     </section>
@@ -246,6 +256,26 @@ input[type=range]{accent-color:var(--accent)}
           </div>
           <p class="hint" style="margin:0">Paint goes in under the effects, so it gets halftoned, glitched and kaleidoscoped with the picture. Symmetry mirrors around the centre. B turns the brush on and off, [ and ] change the size, ⌘Z undoes.</p>
         </div>
+      </section>
+
+      <section class="block" id="canvasBlock">
+        <div class="bhead"><h2>Canvas</h2><button class="btn small ghost" id="cReset" type="button">Reset</button></div>
+        <div id="canvasBody" style="display:flex;flex-direction:column;gap:8px">
+          <div class="prm"><label for="cShape">Shape</label><select class="sel" id="cShape">
+            <option value="image">Picture's own shape</option><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option>
+            <option value="3:4">Portrait 3:4</option><option value="2:3">Portrait 2:3</option><option value="a4">A-paper portrait (A4, A3…)</option>
+            <option value="a4l">A-paper landscape</option><option value="3:2">Landscape 3:2</option><option value="16:9">Wide 16:9</option>
+            <option value="9:16">Tall 9:16</option><option value="custom">Custom</option></select></div>
+          <div class="prm"><label for="cW">Size (px)</label><div class="whrow"><input class="txt" type="number" id="cW" min="64" max="6000" step="1" aria-label="Width in pixels">×<input class="txt" type="number" id="cH" min="64" max="6000" step="1" aria-label="Height in pixels"></div></div>
+          <div class="prm"><label for="cFit">Picture</label><select class="sel" id="cFit">
+            <option value="contain">Fit inside</option><option value="cover">Fill and crop</option><option value="stretch">Stretch</option></select></div>
+          <div class="prm"><label for="cScale">Scale</label><input type="range" id="cScale" min="10" max="400" step="1" value="100"><output id="cScaleOut">100%</output></div>
+          <div class="prm"><label for="cX">Move X</label><input type="range" id="cX" min="-50" max="50" step=".5" value="0"><output id="cXOut">0%</output></div>
+          <div class="prm"><label for="cY">Move Y</label><input type="range" id="cY" min="-50" max="50" step=".5" value="0"><output id="cYOut">0%</output></div>
+          <div class="prm"><label for="cBg">Empty area</label><select class="sel" id="cBg"><option value="paper">Paper</option><option value="ink">Ink</option></select></div>
+          <p class="hint" style="margin:0">Typing a size also sets the export to exactly that size. Use + and − under the picture (or ⌘-scroll) to zoom the view.</p>
+        </div>
+        <p class="hint" id="canvas3dHint" style="margin:0" hidden>In 3D, the frame is set under Camera in the 3D panel.</p>
       </section>
 
       <section class="block">
@@ -334,6 +364,21 @@ input[type=range]{accent-color:var(--accent)}
       <button class="btn ghost" type="button" data-svg="cancel">Cancel</button>
     </div>
     <p>Extrude turns the shapes into solid objects. Relief turns brightness into height. Text must be converted to outlines first.</p>
+  </div>
+</div>
+<div class="overlay" id="svgOut" hidden>
+  <div class="ovbox" role="dialog" aria-modal="true" aria-labelledby="svgOutTitle" style="min-width:min(420px,100%)">
+    <h2 id="svgOutTitle" style="margin:0;font-size:15px;font-weight:600">Export SVG</h2>
+    <p>The finished picture is traced into vector shapes in your ink and paper colours. Soft things like blur, glow and grain turn into stepped tones.</p>
+    <div class="prm"><label for="soDetail">Detail</label><select class="sel" id="soDetail">
+      <option value="1200">Light · 1200 px trace</option><option value="1800">Medium · 1800 px</option>
+      <option value="2400">Fine · 2400 px</option><option value="3600">Very fine · 3600 px (big file)</option></select></div>
+    <div class="prm"><label for="soTones">Tones</label><input type="range" id="soTones" min="1" max="6" step="1" value="1"><output id="soTonesOut">1</output></div>
+    <div class="prm"><label for="soSmooth">Simplify</label><input type="range" id="soSmooth" min="0" max="3" step=".1" value=".6"><output id="soSmoothOut">0.6</output></div>
+    <div class="prm"><label for="soCurves">Smooth curves</label><input type="checkbox" class="sw chk" id="soCurves" checked></div>
+    <div class="prm"><label for="soBg">Paper background</label><input type="checkbox" class="sw chk" id="soBg" checked></div>
+    <p id="soNote">1 tone gives pure ink shapes, best for cutting, plotting and printing. More tones keep some gray as lighter ink.</p>
+    <div class="row2"><button class="btn primary" type="button" id="soGo">Export SVG</button><button class="btn ghost" type="button" id="soCancel">Cancel</button></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -679,8 +724,10 @@ const BUILTIN=[
 ];
 
 /* ---------- state ---------- */
+const CANVAS0=()=>({shape:'image',w:2400,h:2400,fit:'contain',scale:100,x:0,y:0,bg:'paper'});
+const SVGOPT0=()=>({detail:1800,tones:1,smooth:.6,curves:true,bg:true});
 let uid=1;
-const state={layers:[],global:[],globalOn:true,target:null,ink:'#1a1a1a',paper:'#f0efea',paperGrain:0,preview:900,exportSize:'2400',v3:V3DEF()};
+const state={layers:[],global:[],globalOn:true,target:null,ink:'#1a1a1a',paper:'#f0efea',paperGrain:0,preview:900,exportSize:'2400',v3:V3DEF(),canvas:CANVAS0(),svgOpt:SVGOPT0()};
 function makeItem(type,over={},seed){const d=FX[type],params={};d.params.forEach(q=>params[q.key]=q.def);Object.assign(params,over||{});
   return{uid:uid++,type,on:true,open:false,seed:seed??((Math.random()*1e9)|0),params}}
 const hydItems=a=>(a||[]).filter(i=>FX[i.type]).map(i=>{const it=makeItem(i.type,i.params,i.seed);it.on=i.on!==false;it.open=!!i.open;return it});
@@ -699,11 +746,12 @@ function applyLook(d){fromData(JSON.parse(JSON.stringify(d)));syncColors();build
 
 const KEY='distort-press-v2',UKEY='distort-press-presets-v1';
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify({data:toData(),preview:state.preview,exportSize:state.exportSize}))}catch(e){}}
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify({data:toData(),preview:state.preview,exportSize:state.exportSize,canvas:state.canvas,svgOpt:state.svgOpt}))}catch(e){}}
 function load(){try{let s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(!s){const old=JSON.parse(localStorage.getItem('distort-press-v1')||'null');
       if(old&&Array.isArray(old.stack))s={data:{ink:old.ink,paper:old.paper,grain:old.paperGrain,layers:[{name:'Layer 1',stack:old.stack}],global:[]},preview:old.preview,exportSize:old.exportSize}}
-    if(!s||!s.data)return false;fromData(s.data);state.preview=+s.preview||900;state.exportSize=String(s.exportSize||'2400');return true}catch(e){return false}}
+    if(!s||!s.data)return false;fromData(s.data);state.preview=+s.preview||900;state.exportSize=String(s.exportSize||'2400');
+    if(s.canvas&&typeof s.canvas==='object')state.canvas={...CANVAS0(),...s.canvas};if(s.svgOpt&&typeof s.svgOpt==='object')state.svgOpt={...SVGOPT0(),...s.svgOpt};return true}catch(e){return false}}
 let userPresets=[];
 function loadUser(){try{const a=JSON.parse(localStorage.getItem(UKEY)||'[]');userPresets=Array.isArray(a)?a.filter(p=>p&&p.name&&p.data):[]}catch(e){userPresets=[]}}
 function saveUser(){try{localStorage.setItem(UKEY,JSON.stringify(userPresets));return true}catch(e){return false}}
@@ -767,7 +815,7 @@ function render3D(L){const{THREE,renderer,scene,sun,amb,pcam,ocam,maxPx}=T,v=sta
   const c=mkCanvas(w,h),x=ctx2d(c);x.imageSmoothingQuality='high';x.drawImage(renderer.domElement,0,0,w,h);return c}
 function touch3D(){srcVer++;baseCache=null;save();schedule()}
 function show3D(){$('#m3Block').hidden=!m3.active;$('#m3Name').textContent=m3.name;$('#view').classList.toggle('orbit',m3.active);
-  $('#reliefBtn').hidden=m3.active;
+  $('#reliefBtn').hidden=m3.active;$('#canvasBody').hidden=m3.active;$('#canvas3dHint').hidden=!m3.active;
   document.querySelectorAll('.m3sec[data-kind]').forEach(s=>{const k=s.dataset.kind;s.hidden=!!k&&k!==m3.kind})}
 
 /* ---------- SVG extrusion & image relief ---------- */
@@ -924,7 +972,7 @@ function handleFiles(list){const files=[...(list||[])];if(!files.length)return;
 
 /* ---------- source image ---------- */
 let src=null,srcCut=null,srcVer=0,baseCache=null;
-function setSource(c,cut=null){m3.active=false;show3D();src=c;srcCut=cut;srcVer++;baseCache=null;schedule()}
+function setSource(c,cut=null){m3.active=false;show3D();src=c;srcCut=cut;srcVer++;baseCache=null;if(typeof syncCanvas==='function')syncCanvas();schedule()}
 /* a copy of the picture with its transparency kept (max 1600px), or null when it is fully opaque.
    The relief uses it to build only the visible parts. */
 function cutCopy(im,w,h){const m=1600,s=Math.min(1,m/Math.max(w,h)),c=mkCanvas(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))),x=c.getContext('2d');
@@ -1005,8 +1053,11 @@ function renderPaint(w,h){const list=curStroke?strokes.concat([curStroke]):strok
 let rawCache=null;
 function getRaw(L){const key=L+':'+srcVer;if(rawCache&&rawCache.key===key)return rawCache.c;let c;
   if(is3D())c=render3D(L);
-  else{const s=L/Math.max(src.width,src.height),w=Math.max(1,Math.round(src.width*s)),h=Math.max(1,Math.round(src.height*s));c=mkCanvas(w,h);
-    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h)}
+  else{const cv=state.canvas,iw=src.width,ih=src.height,own=cv.shape==='image',fw=own?iw:cv.w,fh=own?ih:cv.h;
+    const s=L/Math.max(fw,fh),w=Math.max(1,Math.round(fw*s)),h=Math.max(1,Math.round(fh*s));c=mkCanvas(w,h);
+    const x=c.getContext('2d');x.fillStyle=cv.bg==='ink'?'#000':'#fff';x.fillRect(0,0,w,h);
+    let kx=w/iw,ky=h/ih;if(cv.fit==='contain')kx=ky=Math.min(kx,ky);else if(cv.fit==='cover')kx=ky=Math.max(kx,ky);
+    const sc=cv.scale/100,dw=iw*kx*sc,dh=ih*ky*sc;x.imageSmoothingQuality='high';x.drawImage(src,(w-dw)/2+cv.x/100*w,(h-dh)/2+cv.y/100*h,dw,dh)}
   rawCache={key,c};return c}
 function getBase(L){const key=L+':'+srcVer+':'+paintVer;if(baseCache&&baseCache.key===key)return baseCache;
   const r=getRaw(L),w=r.width,h=r.height,pc=renderPaint(w,h);let x;
@@ -1052,8 +1103,9 @@ const endDrag=()=>{if(!dragging)return;dragging=false;if(wasDraft)schedule()};
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,endDrag));
 window.addEventListener('blur',endDrag);
 window.addEventListener('pagehide',()=>{clearTimeout(saveT);saveNow()});
+let vz=1;
 function fit(){const cs=getComputedStyle(wrap),aw=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const w=view.width,h=view.height;if(!w||!h||aw<=0||ah<=0)return;const s=Math.min(aw/w,ah/h);view.style.width=Math.floor(w*s)+'px';view.style.height=Math.floor(h*s)+'px';if(typeof drawOv==='function')drawOv()}
+  const w=view.width,h=view.height;if(!w||!h||aw<=0||ah<=0)return;const s=Math.min(aw/w,ah/h)*vz;view.style.width=Math.floor(w*s)+'px';view.style.height=Math.floor(h*s)+'px';if(typeof drawOv==='function')drawOv()}
 new ResizeObserver(fit).observe(wrap);
 
 /* ---------- UI helpers ---------- */
@@ -1087,14 +1139,14 @@ view.addEventListener('pointerdown',e=>{if(!is3D()||e.button>0||brush.on)return;
 view.addEventListener('pointermove',e=>{if(!orb)return;const dx=e.clientX-orb.x,dy=e.clientY-orb.y;if(!dx&&!dy)return;orb.x=e.clientX;orb.y=e.clientY;const v=state.v3;
   if(e.shiftKey)v.rz=wrapDeg(v.rz+dx*.4);else{v.ry=wrapDeg(v.ry+dx*.4);v.rx=wrapDeg(v.rx+dy*.4)}sync3D();touch3D()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>view.addEventListener(t,()=>{orb=null}));
-view.addEventListener('wheel',e=>{if(!is3D()||brush.on)return;e.preventDefault();const v=state.v3;v.zoom=+clamp(v.zoom*Math.exp(-e.deltaY*.0015),.3,4).toFixed(2);sync3D();touch3D()},{passive:false});
+view.addEventListener('wheel',e=>{if(!is3D()||brush.on||e.ctrlKey||e.metaKey)return;e.preventDefault();const v=state.v3;v.zoom=+clamp(v.zoom*Math.exp(-e.deltaY*.0015),.3,4).toFixed(2);sync3D();touch3D()},{passive:false});
 $('#sample3dBtn').addEventListener('click',sample3D);
 $('#reliefBtn').addEventListener('click',()=>makeRelief('Relief'));
 
 /* ---------- UI: brush ---------- */
 const ov=$('#brushOv');let hover=null;
 function drawOv(){const r=view.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-  ov.style.left=(r.left-wr.left)+'px';ov.style.top=(r.top-wr.top)+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';
+  ov.style.left=(r.left-wr.left+wrap.scrollLeft)+'px';ov.style.top=(r.top-wr.top+wrap.scrollTop)+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';
   const W=Math.max(1,Math.round(r.width*dpr)),H=Math.max(1,Math.round(r.height*dpr));if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H}
   const x=ov.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);if(!brush.on||comparing)return;
   const cx=W/2,cy=H/2,L=Math.hypot(W,H);
@@ -1130,7 +1182,7 @@ $('#brushBtn').addEventListener('click',()=>{setBrush(!brush.on);if(brush.on)$('
 $('#bUndo').addEventListener('click',undo);
 $('#bRedo').addEventListener('click',redo);
 $('#bClear').addEventListener('click',()=>{if(!strokes.length)return;commit([]);toast('Paint cleared. Undo brings it back.')});
-$('#bBlank').addEventListener('click',()=>{const w=src&&!is3D()?src.width:2400,h=src&&!is3D()?src.height:2400,c=mkCanvas(w,h),x=c.getContext('2d');
+$('#bBlank').addEventListener('click',()=>{const cv=state.canvas,own=cv.shape==='image',w=own?(src&&!is3D()?src.width:2400):cv.w,h=own?(src&&!is3D()?src.height:2400):cv.h,c=mkCanvas(w,h),x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,w,h);setSource(c);toast('Blank page. Paint on it, or add Kaleidoscope to a layer.')});
 const toNorm=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
 const pres=e=>e.pointerType==='pen'?clamp((e.pressure||.5)*1.5,.08,1.5):1;
@@ -1152,6 +1204,9 @@ document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName;
   if(tag==='TEXTAREA'||tag==='SELECT'||(tag==='INPUT'&&!/^(range|checkbox|color|file)$/.test(t.type))||(t&&t.isContentEditable))return;
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='z'){if(e.shiftKey?!fut.length:!hist.length)return;e.preventDefault();e.shiftKey?redo():undo();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='+'||e.key==='='){e.preventDefault();setVZ(vz*1.25);return}
+  if(e.key==='-'||e.key==='_'){e.preventDefault();setVZ(vz/1.25);return}
+  if(e.key==='0'){e.preventDefault();setVZ(1);return}
   if(e.key==='b'||e.key==='B'){e.preventDefault();setBrush(!brush.on)}
   else if(brush.on&&(e.key==='['||e.key===']')){e.preventDefault();brush.size=clamp(brush.size+(e.key===']'?1:-1)*Math.max(1,Math.round(brush.size*.15)),1,250);syncBrush();saveBrush();drawOv()}});
 
@@ -1248,9 +1303,8 @@ $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#p
   if(i>=0)userPresets[i]={name,data};else userPresets.push({name,data});
   toast(saveUser()?(i>=0?'Updated '+name:'Saved '+name):'Saved for this session only. Browser storage is blocked here.');buildUser()});
 $('#expPresets').addEventListener('click',async()=>{if(!userPresets.length){toast('No saved presets to export yet.');return}
-  const json=JSON.stringify({app:'distort-press',version:1,presets:userPresets},null,2),name='distort-press-presets.json';
-  if(downloads){try{await downloads.save({filename:name,data:json});toast('Exported '+userPresets.length+' presets');return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){toast(e.code==='declined'?'Export cancelled':'A save prompt is already open');return}}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;a.click();toast('Exported presets')}catch(e){toast('Export is not available in this view.')}});
+  const okFolder=await folderReady(),json=JSON.stringify({app:'distort-press',version:1,presets:userPresets},null,2);
+  await deliver(new Blob([json],{type:'application/json'}),`distort-press-presets_${stamp().time}.json`,okFolder,false)});
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text()),list=Array.isArray(j)?j:j.presets;if(!Array.isArray(list))throw 0;let n=0;
     for(const p of list){if(!p||!p.name||!p.data||!Array.isArray(p.data.layers))continue;const i=userPresets.findIndex(q=>q.name===p.name);if(i>=0)userPresets[i]=p;else userPresets.push(p);n++}
@@ -1272,7 +1326,7 @@ $('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.va
 
 /* compare */
 const cmp=$('#compareBtn');
-function showOrig(){if(!src)return;comparing=true;drawOv();const x=view.getContext('2d'),o=is3D()?render3D(Math.max(view.width,view.height)):src;x.drawImage(o,0,0,view.width,view.height)}
+function showOrig(){if(!src)return;comparing=true;drawOv();const x=view.getContext('2d'),o=is3D()?render3D(Math.max(view.width,view.height)):getRaw(Math.max(view.width,view.height));x.drawImage(o,0,0,view.width,view.height)}
 function hideOrig(){if(!comparing)return;comparing=false;draw();drawOv()}
 cmp.addEventListener('pointerdown',e=>{e.preventDefault();showOrig()});
 ['pointerup','pointerleave','pointercancel'].forEach(t=>cmp.addEventListener(t,hideOrig));
@@ -1295,21 +1349,141 @@ let downloads=null;
 try{window.claude?.use?.('downloads')?.then(d=>{downloads=d}).catch(()=>{})}catch(e){}
 let ovUrl=null;
 $('#ovClose').addEventListener('click',()=>{$('#overlay').hidden=true;if(ovUrl){URL.revokeObjectURL(ovUrl);ovUrl=null}});
-$('#exportBtn').addEventListener('click',async()=>{if(!src)return;const btn=$('#exportBtn');btn.disabled=true;btn.textContent='Rendering…';
+/* output folder: picked once, remembered in IndexedDB. Each export goes into <folder>/<YYYY-MM-DD>/ */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('distort-press',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  return{get:k=>tx('readonly',st=>st.get(k)),set:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
+let outDir=null;
+const canFolder=typeof window.showDirectoryPicker==='function';
+const pad2=n=>String(n).padStart(2,'0');
+function stamp(){const d=new Date();return{day:`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,time:`${pad2(d.getHours())}-${pad2(d.getMinutes())}-${pad2(d.getSeconds())}`}}
+function syncFolder(){const b=$('#folderBtn');b.textContent=outDir?'Saving to: '+outDir.name:'Output folder…';
+  b.title=outDir?`Exports are saved in ${outDir.name}/${stamp().day}/ (a new folder each day). Click to pick another folder.`:'Pick a folder. Each export is saved in a subfolder named after the day.';
+  $('#folderX').hidden=!outDir}
+$('#folderBtn').addEventListener('click',async()=>{
+  if(!canFolder){toast('Saving into a folder needs Chrome or Edge. In this browser, exports download instead.');return}
+  try{const h=await window.showDirectoryPicker({id:'distort-press-out',mode:'readwrite'});outDir=h;syncFolder();
+    idb.set('outDir',h).catch(()=>{});toast(`Exports will go to ${h.name}/${stamp().day}/`)}
+  catch(e){if(e&&e.name==='AbortError')return;console.error(e);toast(e&&e.name==='SecurityError'?'Open Distort Press in its own browser tab to pick a folder.':'Could not use that folder. Try another one.')}});
+$('#folderX').addEventListener('click',()=>{outDir=null;idb.del('outDir').catch(()=>{});syncFolder();toast('Exports download again')});
+if(canFolder)idb.get('outDir').then(h=>{if(h&&h.kind==='directory'){outDir=h;syncFolder()}}).catch(()=>{});
+/* ask for write access right at the click, while the browser still counts it as a user action */
+async function folderReady(){if(!outDir)return false;
+  try{let p=await outDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await outDir.requestPermission({mode:'readwrite'});
+    if(p!=='granted'){toast('No permission for the output folder. Downloading instead.');return false}return true}
+  catch(e){console.error(e);return false}}
+async function writeOut(blob,name){const{day}=stamp(),sub=await outDir.getDirectoryHandle(day,{create:true}),fh=await sub.getFileHandle(name,{create:true}),w=await fh.createWritable();
+  await w.write(blob);await w.close();return `${outDir.name}/${day}/${name}`}
+async function deliver(blob,name,okFolder,preview){
+  if(okFolder){try{toast('Saved to '+await writeOut(blob,name));return}catch(e){console.error(e);toast('Could not write to the output folder. Downloading instead.')}}
+  if(downloads){try{await downloads.save({filename:name,data:blob});toast('Saved '+name);return}
+    catch(e){if(e&&e.code==='declined'){toast('Export cancelled');return}if(e&&e.code==='rate_limited'){toast('A save prompt is already open');return}}}
+  if(preview){if(ovUrl)URL.revokeObjectURL(ovUrl);ovUrl=URL.createObjectURL(blob);$('#ovImg').src=ovUrl;$('#ovLink').href=ovUrl;$('#ovLink').download=name;$('#overlay').hidden=false;return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();toast('Downloaded '+name)}catch(e){toast('Export is not available in this view.')}}
+function exportL(){const e=String(state.exportSize);if(e==='canvas')return canvasLong();const[L,up]=e.split('x').map(Number);return L||2400}
+const busy=(btn,label)=>{btn.disabled=true;const old=btn.textContent;btn.textContent=label;return()=>{btn.disabled=false;btn.textContent=old}};
+$('#exportBtn').addEventListener('click',async()=>{if(!src)return;const okFolder=await folderReady(),done=busy($('#exportBtn'),'Rendering…');
   await new Promise(r=>setTimeout(r,40));
-  try{const [L,up]=String(state.exportSize).split('x').map(Number),img=process(L||2400);let c=mkCanvas(img.w,img.h);paint(c,img);
+  try{const up=+(String(state.exportSize).split('x')[1]||1),img=process(exportL());let c=mkCanvas(img.w,img.h);paint(c,img);
     if(up>1){const u=mkCanvas(img.w*up,img.h*up),ux=u.getContext('2d');ux.imageSmoothingEnabled=false;ux.drawImage(c,0,0,u.width,u.height);c=u}
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name=`distort-press-${c.width}x${c.height}.png`;
-    if(downloads){try{await downloads.save({filename:name,data:blob});toast('Saved '+name);return}
-      catch(e){if(e&&e.code==='declined'){toast('Export cancelled');return}if(e&&e.code==='rate_limited'){toast('A save prompt is already open');return}}}
-    ovUrl=URL.createObjectURL(blob);$('#ovImg').src=ovUrl;$('#ovLink').href=ovUrl;$('#ovLink').download=name;$('#overlay').hidden=false}
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    await deliver(blob,`distort-press_${stamp().time}_${c.width}x${c.height}.png`,okFolder,true)}
   catch(e){console.error(e);toast('Export failed. Try a smaller export size.')}
-  finally{btn.disabled=false;btn.textContent='Export PNG'}});
+  finally{done()}});
+
+/* ---------- SVG export: trace the finished picture into filled shapes ----------
+   Marching squares finds the outline where the picture crosses each tone level; outlines are
+   simplified and written as even-odd filled paths, lightest tone first. */
+function traceLoops(g,w,h,thr){const V=(x,y)=>(x<0||y<0||x>=w||y>=h)?255:g[y*w+x],W1=w+2;
+  const idx=new Map(),PX=[],PY=[],N1=[],N2=[];
+  const pt=(key,x,y)=>{let i=idx.get(key);if(i===undefined){i=PX.length;idx.set(key,i);PX.push(x);PY.push(y);N1.push(-1);N2.push(-1)}return i};
+  const link=(i,j)=>{if(N1[i]<0)N1[i]=j;else N2[i]=j;if(N1[j]<0)N1[j]=i;else N2[j]=i};
+  const lerp=(p,q)=>{const t=(thr-p)/(q-p);return t<0?0:t>1?1:t};
+  for(let y=-1;y<h;y++)for(let x=-1;x<w;x++){const a=V(x,y),b=V(x+1,y),c=V(x+1,y+1),d=V(x,y+1);
+    const ci=(a<thr?8:0)|(b<thr?4:0)|(c<thr?2:0)|(d<thr?1:0);if(ci===0||ci===15)continue;
+    const hk=((y+1)*W1+(x+1))*2,hkb=((y+2)*W1+(x+1))*2,vkr=((y+1)*W1+(x+2))*2+1;
+    const T=()=>pt(hk,x+lerp(a,b),y),Rr=()=>pt(vkr,x+1,y+lerp(b,c)),B=()=>pt(hkb,x+lerp(d,c),y+1),Lf=()=>pt(hk+1,x,y+lerp(a,d));
+    switch(ci){case 1:case 14:link(Lf(),B());break;case 2:case 13:link(B(),Rr());break;case 3:case 12:link(Lf(),Rr());break;
+      case 4:case 11:link(T(),Rr());break;case 6:case 9:link(T(),B());break;case 7:case 8:link(T(),Lf());break;
+      case 5:if((a+b+c+d)/4<thr){link(T(),Lf());link(B(),Rr())}else{link(T(),Rr());link(Lf(),B())}break;
+      case 10:if((a+b+c+d)/4<thr){link(T(),Rr());link(Lf(),B())}else{link(T(),Lf());link(B(),Rr())}break}}
+  const n=PX.length,seen=new Uint8Array(n),loops=[];
+  for(let s0=0;s0<n;s0++){if(seen[s0])continue;const L=[];let prev=-1,cur=s0;
+    while(cur>=0&&!seen[cur]){seen[cur]=1;L.push(PX[cur]+.5,PY[cur]+.5);const nx=N1[cur]!==prev?N1[cur]:N2[cur];prev=cur;cur=nx}
+    if(L.length>=6)loops.push(L)}
+  return loops}
+function simplifyClosed(P,tol){const n=P.length/2;if(n<5||tol<=0)return P;const keep=new Uint8Array(n+1),t2=tol*tol,X=i=>P[(i%n)*2],Y=i=>P[(i%n)*2+1];
+  keep[0]=1;const st=[0,n];
+  while(st.length){const b=st.pop(),a=st.pop(),ax=X(a),ay=Y(a),dx=X(b)-ax,dy=Y(b)-ay,l2=dx*dx+dy*dy;let md=-1,mi=-1;
+    for(let i=a+1;i<b;i++){let px=X(i)-ax,py=Y(i)-ay;if(l2>0){const t=clamp((px*dx+py*dy)/l2,0,1);px-=t*dx;py-=t*dy}const d=px*px+py*py;if(d>md){md=d;mi=i}}
+    if(mi>0&&md>t2){keep[mi]=1;st.push(a,mi,mi,b)}}
+  const out=[];for(let i=0;i<n;i++)if(keep[i])out.push(X(i),Y(i));return out}
+function loopsToD(loops,tol,curves){const f=v=>Math.round(v*10)/10,parts=[];let pts=0;
+  for(const L0 of loops){const P=simplifyClosed(L0,tol),n=P.length/2;if(n<3)continue;pts+=n;
+    if(curves){const mx=i=>f((P[(i%n)*2]+P[((i+1)%n)*2])/2),my=i=>f((P[(i%n)*2+1]+P[((i+1)%n)*2+1])/2);let d=`M${mx(n-1)} ${my(n-1)}`;
+      for(let i=0;i<n;i++)d+=`Q${f(P[i*2])} ${f(P[i*2+1])} ${mx(i)} ${my(i)}`;parts.push(d+'Z')}
+    else{let d=`M${f(P[0])} ${f(P[1])}`;for(let i=1;i<n;i++)d+=` ${f(P[i*2])} ${f(P[i*2+1])}`;parts.push(d+'Z')}}
+  return{d:parts.join(''),pts}}
+async function buildSVG(img,o){const{w,h,g}=img,n=Math.max(1,Math.round(o.tones)),ink=hex(state.ink),pap=hex(state.paper);
+  const col=t=>'#'+[0,1,2].map(i=>clamp(Math.round(pap[i]+(ink[i]-pap[i])*t),0,255).toString(16).padStart(2,'0')).join('');
+  const out=[`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n<title>Distort Press</title>\n`];
+  if(o.bg)out.push(`<rect width="${w}" height="${h}" fill="${col(0)}"/>\n`);let pts=0;
+  for(let k=1;k<=n;k++){await new Promise(r=>setTimeout(r,0));
+    const r=loopsToD(traceLoops(g,w,h,255*(1-(k-.5)/n)),o.smooth,o.curves);pts+=r.pts;
+    if(r.d)out.push(`<path fill="${col(k/n)}" fill-rule="evenodd" d="${r.d}"/>\n`)}
+  out.push('</svg>\n');return{text:out.join(''),pts}}
+function syncSvgOpt(){const o=state.svgOpt;$('#soDetail').value=String(o.detail);$('#soTones').value=o.tones;$('#soTonesOut').textContent=o.tones;
+  $('#soSmooth').value=o.smooth;$('#soSmoothOut').textContent=(+o.smooth).toFixed(1);$('#soCurves').checked=o.curves;$('#soBg').checked=o.bg}
+$('#svgOut').addEventListener('input',e=>{const o=state.svgOpt,t=e.target;
+  if(t.id==='soDetail')o.detail=+t.value;else if(t.id==='soTones')o.tones=+t.value;else if(t.id==='soSmooth')o.smooth=+t.value;
+  else if(t.id==='soCurves')o.curves=t.checked;else if(t.id==='soBg')o.bg=t.checked;syncSvgOpt();save()});
+$('#svgBtn').addEventListener('click',()=>{if(!src)return;syncSvgOpt();$('#svgOut').hidden=false;$('#soGo').focus()});
+$('#soCancel').addEventListener('click',()=>{$('#svgOut').hidden=true});
+$('#svgOut').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#svgOut').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#svgOut').hidden)$('#svgOut').hidden=true});
+$('#soGo').addEventListener('click',async()=>{const okFolder=await folderReady(),done=busy($('#soGo'),'Tracing…'),done2=busy($('#svgBtn'),'Tracing…');
+  await new Promise(r=>setTimeout(r,40));
+  try{const o=state.svgOpt,img=process(o.detail),r=await buildSVG(img,o),blob=new Blob([r.text],{type:'image/svg+xml'});
+    $('#svgOut').hidden=true;
+    await deliver(blob,`distort-press_${stamp().time}_${img.w}x${img.h}.svg`,okFolder,true);
+    console.info('SVG',img.w+'×'+img.h,r.pts,'points',(blob.size/1048576).toFixed(1)+' MB')}
+  catch(e){console.error(e);toast('SVG export failed. Try less detail.')}
+  finally{done();done2()}});
+
+/* ---------- canvas size & view zoom ---------- */
+const RATIOS={'1:1':1,'4:5':4/5,'3:4':3/4,'2:3':2/3,a4:1/Math.SQRT2,a4l:Math.SQRT2,'3:2':3/2,'16:9':16/9,'9:16':9/16};
+const cvClamp=v=>clamp(Math.round(+v||0),64,6000);
+function cvRatio(){const c=state.canvas;if(c.shape==='image')return src&&src.width&&src.height?src.width/src.height:1;if(c.shape==='custom')return c.w/c.h;return RATIOS[c.shape]||1}
+function canvasLong(){const c=state.canvas;return Math.max(c.w,c.h)}
+function fitRatio(long){const r=cvRatio(),c=state.canvas;if(r>=1){c.w=cvClamp(long);c.h=cvClamp(long/r)}else{c.h=cvClamp(long);c.w=cvClamp(long*r)}}
+function syncCanvas(){const c=state.canvas;if(c.shape==='image')fitRatio(Math.max(c.w,c.h));
+  $('#cShape').value=c.shape;$('#cW').value=c.w;$('#cH').value=c.h;$('#cFit').value=c.fit;$('#cBg').value=c.bg;
+  $('#cScale').value=c.scale;$('#cScaleOut').textContent=c.scale+'%';$('#cX').value=c.x;$('#cXOut').textContent=c.x+'%';$('#cY').value=c.y;$('#cYOut').textContent=c.y+'%';
+  $('#exportCanvasOpt').textContent=`Canvas · ${c.w} × ${c.h} px`}
+function canvasChanged(){srcVer++;baseCache=null;syncCanvas();save();schedule()}
+$('#cShape').addEventListener('change',e=>{const c=state.canvas;c.shape=e.target.value;if(c.shape!=='custom')fitRatio(Math.max(c.w,c.h));canvasChanged()});
+['cW','cH'].forEach(id=>$('#'+id).addEventListener('change',e=>{const c=state.canvas,v=cvClamp(e.target.value),r=cvRatio();
+  if(c.shape==='custom'){if(id==='cW')c.w=v;else c.h=v}
+  else if(id==='cW'){c.w=v;c.h=cvClamp(v/r)}else{c.h=v;c.w=cvClamp(v*r)}
+  state.exportSize='canvas';canvasChanged();syncColors()}));
+$('#cFit').addEventListener('change',e=>{state.canvas.fit=e.target.value;canvasChanged()});
+$('#cBg').addEventListener('change',e=>{state.canvas.bg=e.target.value;canvasChanged()});
+[['cScale','scale'],['cX','x'],['cY','y']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{state.canvas[k]=+e.target.value;canvasChanged()}));
+$('#cReset').addEventListener('click',()=>{state.canvas=CANVAS0();if(state.exportSize==='canvas')state.exportSize='2400';canvasChanged();syncColors()});
+function setVZ(z){const nz=clamp(z,.25,8);if(Math.abs(nz-vz)<1e-3&&z!==1)return;
+  const fx=(wrap.scrollLeft+wrap.clientWidth/2)/Math.max(1,wrap.scrollWidth),fy=(wrap.scrollTop+wrap.clientHeight/2)/Math.max(1,wrap.scrollHeight);
+  vz=nz;fit();wrap.scrollLeft=fx*wrap.scrollWidth-wrap.clientWidth/2;wrap.scrollTop=fy*wrap.scrollHeight-wrap.clientHeight/2;
+  $('#zFit').textContent=Math.abs(vz-1)<1e-3?'Fit':Math.round(vz*100)+'%';drawOv()}
+$('#zIn').addEventListener('click',()=>setVZ(vz*1.25));
+$('#zOut').addEventListener('click',()=>setVZ(vz/1.25));
+$('#zFit').addEventListener('click',()=>setVZ(1));
+wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setVZ(vz*Math.exp(-e.deltaY*.01))},{passive:false});
+wrap.addEventListener('scroll',()=>{if(brush.on)drawOv()});
 
 /* ---------- boot ---------- */
 loadUser();buildUser();
 if(!load())fromData(JSON.parse(JSON.stringify(BUILTIN[0].data)));
-syncColors();buildAll();sync3D();syncBrush();
+syncCanvas();syncColors();buildAll();sync3D();syncBrush();syncFolder();
 loadSample();
 if(document.fonts&&document.fonts.load){document.fonts.load('700 20px "Courier Prime"').then(()=>schedule()).catch(()=>{})}
 })();
