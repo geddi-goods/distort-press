@@ -57,6 +57,7 @@ button,select,input{font:inherit;color:inherit}
 #view.orbit{cursor:grab;touch-action:none}
 #view.orbit:active{cursor:grabbing}
 #view.painting,#view.painting:active{cursor:crosshair;touch-action:none}
+#view.movable{cursor:move;touch-action:none}
 #brushOv{position:absolute;left:0;top:0;pointer-events:none}
 .btn[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 #brushBody{display:flex;flex-direction:column;gap:8px}
@@ -155,6 +156,12 @@ input[type=range]{accent-color:var(--accent)}
 .mask .hint{margin:0}
 #layerSettings{display:flex;flex-direction:column;gap:8px}
 #m3Params,.m3sec{display:flex;flex-direction:column;gap:8px}
+.lthumb{width:30px;height:30px;flex:none;display:block;object-fit:contain;background:#fff;outline:1px solid var(--line)}
+.picrow{display:flex;align-items:center;gap:10px}
+.picrow .lthumb{width:52px;height:52px}
+.picinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.picinfo strong{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#picPlace,#m3Body{display:flex;flex-direction:column;gap:8px}
 .m3name{font-family:var(--f-mono);font-size:11px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:860px){
   .app{height:auto}
@@ -179,13 +186,14 @@ input[type=range]{accent-color:var(--accent)}
     <path fill="currentColor" d="M233.4178437,24.8624083c-.1170846-1.6069518-1.2005336-2.9475628-2.6725882-3.4422565-.5345904-.6658524-1.2807509-1.1520033-2.135635-1.3610288-.7104748-.6964489-1.6818679-1.1276473-2.7530177-1.1276473-.0331714,0-.0652826.0041199-.0982722.0049681-.6202303-.546738-1.4115585-.9012332-2.2839826-.9706054-.337561-.4004808-.753946-.7311047-1.2242534-.9718173-.0124203-.1915764-.0351708-.3802447-.0741586-.5634601.1591017-.292151.2780342-.6081734.3592815-.9388578.2526483-.1056639.491513-.2372591.7143524-.3907869.1539518.0183579.3097213.0305359.4685504.0305359s.3146288-.012178.4686109-.0305359c.5635207.3882422,1.2329174.6304695,1.9550855.6802721.0125415.0164797.0244166.0334441.0372004.0496814.3380458,1.8294883,1.9423924,3.2208107,3.8685172,3.2208107,2.1709573,0,3.9369503-1.7662354,3.9369503-3.936708,0-.9159559-.3169917-1.7577532-.843524-2.4273619-.3220811-1.7418188-1.792924-3.0820662-3.595754-3.2065121-.7197143-.9457042-1.8535111-1.5599969-3.13096-1.5599969-.1588594,0-.3146592.012178-.4686413.0305359-.6340441-.436833-1.4009557-.6940859-2.227485-.6940859-.8264385,0-1.5932895.2572529-2.227273.6940859-.1539519-.0183579-.3097819-.0305359-.468611-.0305359-1.8473918,0-3.3971798,1.2806903-3.8194416,2.9996678-1.0150159.4242309-1.812009,1.2628777-2.187225,2.3020677-.1039977-.1889106-.2248387-.3667943-.3573124-.5352265-.3220811-1.7418188-1.792924-3.0820662-3.595754-3.2065121-.7197143-.9457042-1.8535112-1.5599969-3.1309601-1.5599969-.1588291,0-.3146591.012178-.4686109.0305359-.6339836-.436833-1.4008346-.6940859-2.227273-.6940859-.8265294,0-1.593441.2572529-2.2274851.6940859-.1539821-.0183579-.3097819-.0305359-.4686413-.0305359-1.8473918,0-3.3972403,1.2806903-3.8194416,2.9996678-.4951178.2069655-.9380096.5130516-1.3066519.8921451-.117024-2.0687468-1.8322147-3.7139291-3.9253781-3.7139291h-.0181762c-.4389536.0020599-.8650324.0792479-1.2680882.2182347-.4254729-.1577688-.8833903-.2482859-1.3630887-.2482859-.605962,0-1.1780861.1416526-1.69138.3873333-.5133243-.2456807-1.085509-.3873333-1.6915618-.3873333-.5980857,0-1.1632119.1380174-1.6713863.3777-.5082047-.2396826-1.0734218-.3777-1.671568-.3777-.4026922,0-.7912071.0613141-1.157335.1741879-.3661279-.1128738-.7546427-.1741879-1.1573349-.1741879-.4740336,0-.9267101.0885783-1.347942.2428331-.4212319-.1542548-.8739085-.2428331-1.347942-.2428331-2.1709573,0-3.9369503,1.7662354-3.9369503,3.9367079,0,.428775.0712201.8407067.1985136,1.2273737-.4725188-.9055349-1.2852646-1.6043467-2.2683207-1.9264277-.3312903-1.8377282-1.9390904-3.2376539-3.8711224-3.2376539-.605962,0-1.1780861.1416526-1.6913801.3873333-.5133242-.2456807-1.0855089-.3873333-1.6915617-.3873333-.598116,0-1.1632725.1380174-1.6714469.3776394-.5081744-.239622-1.0733915-.3776394-1.6715074-.3776394-.4026923,0-.7912071.0613141-1.157335.1741879-.3661279-.1128738-.7546427-.1741879-1.1573349-.1741879-.4740639,0-.9267707.0885783-1.3480632.2428331-.4212925-.1542548-.8739993-.2428331-1.3480632-.2428331-1.9448159,0-3.560462,1.4191318-3.8766055,3.2750967-.034262-.0122386-.0677667-.0260525-.1024225-.0374428-.3312903-1.8377282-1.9390904-3.2376539-3.8711225-3.2376539-.6059619,0-1.178086.1416526-1.69138.3873333-.5133242-.2456807-1.0855089-.3873333-1.6915617-.3873333-.598116,0-1.1632725.1380174-1.6714469.3776394-.5081744-.239622-1.0733915-.3776394-1.6715074-.3776394-.4026923,0-.7912071.0613141-1.157335.1741879-.3661279-.1128738-.7546427-.1741879-1.1573349-.1741879-.4740639,0-.9267708.0885783-1.3480632.2428331-.4212925-.1542548-.8739993-.2428331-1.3480632-.2428331-2.1707149,0-3.9367079,1.7662354-3.9367079,3.9367079,0,1.7438788,1.140522,3.2244459,2.7139692,3.7402846.042926.4743971.1724612.9231052.3692481,1.3342493-.2456504.513294-.3873334,1.085418-.3873334,1.6913497,0,.6061135.141683,1.1783587.3873637,1.6917133-.2456807.5133545-.3873637,1.0854786-.3873637,1.6914709s.1417133,1.1781163.387394,1.6914709c-.2456807.5133545-.387394,1.0855998-.387394,1.6917132,0,.6059317.141683,1.1780557.3873334,1.6913497-.2065414.431562-.336622.9051108-.372853,1.4054998-1.4716609.5706094-2.5196361,1.9981022-2.5196361,3.6690341,0,2.1704726,1.765993,3.936708,3.9367079,3.936708.4382872,0,.8586102-.0750069,1.2526991-.2078138.3940888.1328069.8144119.2078138,1.2526991.2078138.3491635,0,.6860581-.0501662,1.0086238-.1358363.3980573.1357757.8228942.2129031,1.2660586.2129031h.0181761c2.1707149-.009694,3.9287105-1.7841692,3.9187742-3.9551265-.0073917-1.5718719-.9418266-2.9233886-2.2800444-3.5478599-.0152074-.56655-.1508013-1.1023218-.3819411-1.5853223.1901223-.3972091.3193243-.8288316.3663399-1.2855372.3362888.0937282.6890269.1477113,1.0548216.1477113.6059923,0,1.1781163-.1416526,1.6914103-.3873334.5133243.2456808,1.0854786.3873334,1.6915315.3873334,1.8739895,0,3.443438-1.3171637,3.8384963-3.0732811,1.9413927-.2487706,3.4435591-1.9134014,3.4343802-3.9199253-.0035141-.72444-.2051479-1.4156178-.5718514-2.0188836.2509518-.4138706.4277147-.8760896.5120216-1.3704804.0338379.0121174.0668882.0258707.1011805.0370793.042926.4743971.1724612.9231052.3692481,1.3342493-.2456504.513294-.3873334,1.085418-.3873334,1.6913497,0,.6061135.141683,1.1783587.3873637,1.6917133-.2456807.5133545-.3873637,1.0854786-.3873637,1.6914709s.1417133,1.1781163.387394,1.6914709c-.2456807.5133545-.387394,1.0855998-.387394,1.6917132,0,.6059317.141683,1.1780557.3873334,1.6913497-.2065414.431562-.3366219.9051108-.372853,1.4054998-1.4716609.5706094-2.5196361,1.9981022-2.5196361,3.6690341,0,2.1704726,1.765993,3.936708,3.936708,3.936708.4382871,0,.8586102-.0750069,1.252699-.2078138.3940889.1328069.8144119.2078138,1.2526991.2078138.2156901,0,.425897-.0220537.6322567-.055619.3236867.0848219.6590666.1326858,1.0023835.1326858h.0184184c1.8489065-.0082399,3.3941202-1.2985029,3.8067789-3.0218427.441468,1.6910468,1.9776239,2.9447759,3.8053855,2.9447759.7599744,0,1.4678741-.2200524,2.0702009-.5945413.6025388.3746101,1.3105294.5945413,2.0700797.5945413h.0181761c1.0517922-.004847,2.0383927-.4187781,2.7785248-1.1661807.0199938-.0201755.0370491-.042411.0565278-.0628894.7177452.7551577,1.7287623,1.2290701,2.8504417,1.2290701.4382266,0,.8585193-.0750675,1.2525779-.2078138.3940585.1327463.8143513.2078138,1.2525779.2078138.2171139,0,.4287144-.0222961.6363767-.0562249.319597.0840949.6530684.1332917.9985058.1332917h.0181761c.5968739-.002787,1.1707853-.1415315,1.6925615-.3938162.5086591.2400461,1.0743306.3783059,1.6726889.3783059h.0181761c.6059014-.0029688,1.1772984-.1473479,1.6893807-.3954521.5092346.2408338,1.0756635.3794571,1.6749003.3794571h.0181761c.5968436-.002787,1.170755-.1414709,1.6925009-.3938162.5085682.2401067,1.074058.3783059,1.6722648.3783059h.0181761c1.0517922-.004847,2.0383927-.4187781,2.7785248-1.165696.6121419-.6179279.9904175-1.4029551,1.1018978-2.2504476.6258951,1.1529121,1.811918,1.9558731,3.1897901,2.0509948.7197142.9457042,1.8535111,1.5599969,3.13096,1.5599969.1588594,0,.3146591-.012178.4686413-.0305359.6340441.4368331,1.4009557.6940859,2.227485.6940859.8264385,0,1.5932895-.2572528,2.227273-.6940859.1539518.0183579.3097819.0305359.468611.0305359,1.8474221,0,3.3972706-1.2806903,3.8194719-2.9997283,1.014925-.4242915,1.8118575-1.2630595,2.1870432-2.3022496.104028.1890318.2249296.3669762.3574639.5354689.3220811,1.7418188,1.792924,3.0820662,3.595754,3.2065121.7197143.9457042,1.8535111,1.5599969,3.13096,1.5599969.1588291,0,.3146592-.012178.468611-.0305359.6339835.4368331,1.4008346.6940859,2.227273.6940859.8265293,0,1.593441-.2572528,2.2274851-.6940859.1539821.0183579.3097818.0305359.4686412.0305359,1.8474222,0,3.3972707-1.2806903,3.819472-2.9997889,1.4217673-.5943595,2.4236661-1.9987687,2.4236661-3.6332877,0-.3597663-.0526502-.7068092-.1435006-1.0382207.2356233-.5046301.3710657-1.0650002.3710657-1.6576633C234.1466157,26.2891136,233.8749431,25.5054799,233.4178437,24.8624083ZM214.9351404,24.8624083c-.1170846-1.6070124-1.2005942-2.947684-2.6726186-3.4422565-.5345903-.6658524-1.2807509-1.1520033-2.1356047-1.3610288-.7104747-.6964489-1.6818678-1.1276473-2.7530176-1.1276473-.0331714,0-.0652826.0041199-.098242.0049681-.6201999-.546738-1.4114979-.9012332-2.2838008-.9706054-.3376216-.400602-.7540671-.7311653-1.2244654-.9718779-.0124204-.1915158-.0351708-.3801841-.0741586-.5633995.1590714-.292151.2779736-.6081734.3592512-.9388578.2527391-.1056033.4916341-.2372591.7145644-.3907869.1539821.0183579.3097819.0305359.468611.0305359s.3145985-.012178.4685504-.0305359c.5635207.3883028,1.2330082.6305301,1.9551763.6802721.0125415.0164797.0243863.0334441.0371701.0496814.3380458,1.8294883,1.9423622,3.2208107,3.8682749,3.2208107,1.1309795,0,2.1491156-.482031,2.8678605-1.2482156.0584665.4129617.1807313.8045968.3573124,1.1662413.080278,1.4416096.9369797,2.6765566,2.1606272,3.2938181.6038717,1.1971407,1.7984677,2.0443908,3.2001808,2.1558105.7227133.8576711,1.803042,1.4045304,3.0096646,1.4045304.0331715,0,.0652826-.00412.0982723-.0049682.4694895.4139311,1.0370392.7165032,1.6640552.8699097.3883634.3806082.8559141.6787574,1.3741762.873545.0226899.2098737.0649797.4135676.1194778.6122933-.1069665.2291404-.1919702.4697318-.2534964.7201383-.2527089.1056034-.4916644.2372592-.7145644.3907869-.1539821-.0183579-.3097819-.0305359-.468611-.0305359s-.3145986.012178-.4685504.0305359c-.5635207-.3883028-1.2330082-.63053-1.9551763-.6802721-.0125415-.0164797-.0243863-.033444-.0371702-.0496814-.3380457-1.8294883-1.9423621-3.2208107-3.8682748-3.2208107-1.2052291,0-2.2842249.5455869-3.0069685,1.4012587C215.5732438,26.0420999,215.3193232,25.4029059,214.9351404,24.8624083ZM196.307755,14.7784717c.0114813.2025427.0346255.4018743.0757642.5952078-.3039353.5581284-.4768206,1.1974436-.4768206,1.8763827,0,.6171403.1467117,1.1992613.4008443,1.7197045.080278,1.4414885.9368282,2.6764356,2.1603243,3.293697.6038717,1.1971407,1.798498,2.044512,3.2002413,2.1558711.7227437.8576711,1.803133,1.4045304,3.009907,1.4045304.0331715,0,.0652826-.00412.098242-.0049682.4694895.4139311,1.0370695.7166243,1.6640855.8699703.3883028.3806082.8557627.6786362,1.3739339.8734238.0226899.2099343.0649797.4136282.1194778.6123539-.1069969.2291404-.1920006.4697924-.2535268.7201383-.2526482.1056034-.4915129.2372592-.7143523.3907869-.1539518-.0183579-.3097213-.0305359-.4685504-.0305359s-.3146288.012178-.468611.0305359c-.5635207-.3882422-1.2329173-.6304695-1.9550854-.6802721-.0125415-.0164797-.0244166-.033444-.0372005-.0496814-.3380457-1.8294883-1.9423924-3.2208107-3.8685171-3.2208107-2.1709573,0-3.9369504,1.7662354-3.9369504,3.936708,0,.0551343.0059982.1088144.0082702.163464-.7281662-.6686393-1.6634191-1.0383419-2.6568962-1.0383419h-.0184185c-.6056287.0026659-1.1768137.1468026-1.6887445.3945433-.5264413-.2481648-1.1030792-.38182-1.6941973-.3785483-.6059922.0026659-1.1775104.1469844-1.6896836.395028-.5092649-.2408338-1.0757544-.3795177-1.675082-.3795177h-.0181762c-.3710051.0016965-.733104.0569519-1.0799349.157163-.0409569-.4823946-.1705527-.9386155-.3703084-1.3560607.1901223-.3972091.3193244-.8288316.36634-1.2855372.3362887.0937282.6890268.1477113,1.0548215.1477113.6060226,0,1.1782072-.1416526,1.6915012-.3872728.513294.2456202,1.0854181.3872728,1.6914406.3872728,2.1709573,0,3.9369503-1.7662354,3.9369503-3.9367079s-1.765993-3.936708-3.9369503-3.936708c-.6060225,0-1.1781466.1416527-1.6914406.3872728-.513294-.2456201-1.0854786-.3872728-1.6915012-.3872728-.3657947,0-.7185328.0539831-1.0548215.1477114-.0470156-.4567057-.1762177-.8883282-.36634-1.2855373.2175986-.4546457.3494059-.9563069.3769124-1.4862624.0201755-.009088.0396846-.0193273.0596783-.0287788.5081744.2396826,1.0733006.3777,1.6713863.3777.6060528,0,1.1782375-.1417133,1.6915618-.387394.5132939.2456807,1.085418.387394,1.69138.387394.4487081,0,.8783616-.0791268,1.2804479-.2179924.4327132.1603135.8934478.2480436,1.3684205.2480436h.0184184C194.6045605,15.9679784,195.5962806,15.5100005,196.307755,14.7784717ZM177.8795195,15.7459873c.0429259.4743365.1724309.9230446.3692178,1.3341887-.2456504.513294-.3873031,1.085418-.3873031,1.6913497,0,.6061135.141683,1.1783587.3873637,1.6917133-.2456807.5133545-.3873637,1.0854786-.3873637,1.6914709s.141683,1.1781163.3873637,1.6914709c-.2456807.5133545-.3873637,1.0855998-.3873637,1.6917132,0,.6059317.1416527,1.1780557.3873031,1.6913497-.2065415.431562-.336622.9051108-.3728228,1.4054998-.5483739.2125396-1.0368575.5433452-1.4349753.9627291-.5119611-.5391646-1.173542-.932072-1.9182182-1.1142575.0051196-.0819743.0124809-.1632822.0124809-.2465289,0-1.1933237-.5355597-2.2622015-1.3767208-2.9848845.0002726-.0188426.0028476-.0372005.0028476-.0561037,0-.8123519-.2474681-1.5679338-.6706993-2.1956162,1.885289-.2986339,3.3288072-1.9351523,3.31981-3.9018704-.003514-.72444-.2051479-1.4156178-.5718514-2.0188836.3634318-.5993883.5752746-1.30026.5718514-2.051116-.0019691-.4187781-.071099-.82144-.1945452-1.1997459C176.0887766,14.7293356,176.8994018,15.4246938,177.8795195,15.7459873ZM145.5677783,18.2180019c-.3657947,0-.7185328.0539831-1.0548216.1477114-.0470156-.4567057-.1762176-.8883282-.3663399-1.2855373.2175986-.4546457.3494058-.9563069.3769124-1.4862624.0201452-.009088.0396542-.0193273.0596177-.0287788.5081744.2396826,1.0733309.3777,1.6714469.3777.6060528,0,1.1782375-.1417133,1.6915617-.387394.1516193.0725834.3072978.1376539.4688231.1906071.084731.4747605.2562834.9252863.5052056,1.3355216-.2203553.363038-.3796388.7573994-.4720645,1.1721788-.4209592.0540437-.8201374.1750967-1.1889311.351587C146.7458946,18.3596546,146.1737706,18.2180019,145.5677783,18.2180019ZM165.8414366,15.9428348c.6060528,0,1.1782375-.1417133,1.6915617-.387394.1516193.0725834.3072979.1376539.4688231.1906071.0847311.4747605.2562835.9252863.5052056,1.3355216-.2203553.363038-.3796388.7573994-.4720645,1.1721788-.4209592.0540437-.8201374.1750967-1.1889311.351587-.513294-.2456807-1.085418-.3873334-1.6914103-.3873334-.3657947,0-.7185328.0539831-1.0548216.1477114-.0470156-.4567057-.1762176-.8883282-.3663399-1.2855373.2175986-.4546457.3494058-.9563069.3769124-1.4862624.0201452-.009088.0396543-.0193273.0596177-.0287788C164.6781641,15.8048174,165.2433206,15.9428348,165.8414366,15.9428348ZM165.6239288,31.3881852c-.2353809-.9011726-.7804831-1.6757788-1.5164953-2.2042802.0058164-.0873666.0133292-.1744303.0133292-.2633115,0-.6059317-.1416527-1.1780558-.3873031-1.6913498.1901223-.3972091.3193243-.8288316.3663399-1.2855372.3362888.0937282.6890269.1477113,1.0548216.1477113.0799144,0,.1580112-.0072704.2367441-.0119962.1917279.8313763.6462827,1.562178,1.272814,2.100555-.0002726.0190244-.0028779.037564-.0028779.0567096,0,.3949067.0599207.7758179.1686442,1.1357659C166.2420082,29.8984088,165.8135665,30.5963723,165.6239288,31.3881852Z"/>
   </g></svg>
       </span>
-      <span class="tag">Halftone · glitch · 3D · kaleidoscope · brush</span>
+      <span class="tag">Halftone · glitch · collage · 3D · kaleidoscope · brush</span>
     </div>
     <div class="actions">
-      <label class="btn" for="file">Upload image or 3D</label>
+      <label class="btn" for="file" title="Each image becomes a new layer">Add image or 3D</label>
       <input id="file" type="file" accept="image/*,.svg,.glb,.gltf,.bin,.obj,.mtl,.stl" multiple hidden>
       <button id="sampleBtn" class="btn ghost" type="button">Sample image</button>
       <button id="sample3dBtn" class="btn ghost" type="button">Sample 3D</button>
+      <button id="clearAllBtn" class="btn ghost" type="button" title="Take every picture out and keep the layers, effects and paint">Clear canvas</button>
       <select id="exportSize" class="sel" aria-label="Export size">
         <optgroup label="Preview texture">
           <option value="900">900 px · same as Normal preview</option>
@@ -211,12 +219,11 @@ input[type=range]{accent-color:var(--accent)}
       <div class="wrap" id="wrap">
         <canvas id="view" width="10" height="10"></canvas>
         <canvas id="brushOv" width="10" height="10" aria-hidden="true"></canvas>
-        <div class="drop" id="drop" hidden>Drop an image, an SVG or a 3D model<br>(.svg · .glb · .gltf · .obj · .stl)</div>
+        <div class="drop" id="drop" hidden>Drop images (each becomes a layer), an SVG or a 3D model<br>(.svg · .glb · .gltf · .obj · .stl)</div>
       </div>
       <div class="stagebar">
         <button id="compareBtn" class="btn ghost small" type="button">Hold to see original</button>
         <button id="reseedBtn" class="btn ghost small" type="button">Reseed randomness</button>
-        <button id="reliefBtn" class="btn ghost small" type="button" title="Brightness becomes height">Make 3D relief</button>
         <button id="brushBtn" class="btn ghost small" type="button" aria-pressed="false" title="Paint on the picture (B)">Brush</button>
         <span class="zoom" role="group" aria-label="View zoom"><button class="btn ghost small" id="zOut" type="button" aria-label="Zoom out">−</button><button class="btn ghost small" id="zFit" type="button" title="Fit to the window (0)">Fit</button><button class="btn ghost small" id="zIn" type="button" aria-label="Zoom in">+</button></span>
         <span class="status" id="status">–</span>
@@ -224,12 +231,14 @@ input[type=range]{accent-color:var(--accent)}
     </section>
 
     <aside class="panel">
-      <section class="block" id="m3Block" hidden>
-        <div class="bhead"><h2>3D model</h2><button class="btn small ghost" id="m3Close" type="button">Back to image</button></div>
-        <div class="m3name" id="m3Name"></div>
-        <div class="chips" id="m3Views"></div>
-        <div id="m3Params"></div>
-        <p class="hint" style="margin:0">Drag the picture to spin the model. Shift-drag to roll it. Scroll to zoom.</p>
+      <section class="block" id="m3Block">
+        <div class="bhead"><h2>3D</h2><span class="row2" style="gap:6px"><button class="btn small ghost" id="reliefBtn" type="button" title="Brightness becomes height. Uses the selected layer's picture, or the whole canvas if the layer is blank.">Make 3D relief</button><button class="btn small ghost" id="m3Close" type="button" hidden>Back to image</button></span></div>
+        <div id="m3Body" hidden>
+          <div class="m3name" id="m3Name"></div>
+          <div class="chips" id="m3Views"></div>
+          <div id="m3Params"></div>
+          <p class="hint" style="margin:0">Drag the picture to spin the model. Shift-drag to roll it. Scroll to zoom.</p>
+        </div>
       </section>
 
       <section class="block" id="brushBlock">
@@ -252,9 +261,8 @@ input[type=range]{accent-color:var(--accent)}
             <button class="btn small ghost" id="bUndo" type="button">Undo</button>
             <button class="btn small ghost" id="bRedo" type="button">Redo</button>
             <button class="btn small ghost" id="bClear" type="button">Clear paint</button>
-            <button class="btn small ghost" id="bBlank" type="button">Blank page</button>
           </div>
-          <p class="hint" style="margin:0">Paint goes in under the effects, so it gets halftoned, glitched and kaleidoscoped with the picture. Symmetry mirrors around the centre. B turns the brush on and off, [ and ] change the size, ⌘Z undoes.</p>
+          <p class="hint" style="margin:0">Paint goes on the selected layer, in under its effects, so it gets halftoned, glitched and kaleidoscoped with the picture. Symmetry mirrors around the centre. B turns the brush on and off, [ and ] change the size, ⌘Z undoes.</p>
         </div>
       </section>
 
@@ -262,18 +270,13 @@ input[type=range]{accent-color:var(--accent)}
         <div class="bhead"><h2>Canvas</h2><button class="btn small ghost" id="cReset" type="button">Reset</button></div>
         <div id="canvasBody" style="display:flex;flex-direction:column;gap:8px">
           <div class="prm"><label for="cShape">Shape</label><select class="sel" id="cShape">
-            <option value="image">Picture's own shape</option><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option>
+            <option value="image">Bottom picture's shape</option><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option>
             <option value="3:4">Portrait 3:4</option><option value="2:3">Portrait 2:3</option><option value="a4">A-paper portrait (A4, A3…)</option>
             <option value="a4l">A-paper landscape</option><option value="3:2">Landscape 3:2</option><option value="16:9">Wide 16:9</option>
             <option value="9:16">Tall 9:16</option><option value="custom">Custom</option></select></div>
           <div class="prm"><label for="cW">Size (px)</label><div class="whrow"><input class="txt" type="number" id="cW" min="64" max="6000" step="1" aria-label="Width in pixels">×<input class="txt" type="number" id="cH" min="64" max="6000" step="1" aria-label="Height in pixels"></div></div>
-          <div class="prm"><label for="cFit">Picture</label><select class="sel" id="cFit">
-            <option value="contain">Fit inside</option><option value="cover">Fill and crop</option><option value="stretch">Stretch</option></select></div>
-          <div class="prm"><label for="cScale">Scale</label><input type="range" id="cScale" min="10" max="400" step="1" value="100"><output id="cScaleOut">100%</output></div>
-          <div class="prm"><label for="cX">Move X</label><input type="range" id="cX" min="-50" max="50" step=".5" value="0"><output id="cXOut">0%</output></div>
-          <div class="prm"><label for="cY">Move Y</label><input type="range" id="cY" min="-50" max="50" step=".5" value="0"><output id="cYOut">0%</output></div>
           <div class="prm"><label for="cBg">Empty area</label><select class="sel" id="cBg"><option value="paper">Paper</option><option value="ink">Ink</option></select></div>
-          <p class="hint" style="margin:0">Typing a size also sets the export to exactly that size. Use + and − under the picture (or ⌘-scroll) to zoom the view.</p>
+          <p class="hint" style="margin:0">Each layer places its own picture: see Picture under the selected layer. Typing a size also sets the export to exactly that size. Use + and − under the picture (or ⌘-scroll) to zoom the view.</p>
         </div>
         <p class="hint" id="canvas3dHint" style="margin:0" hidden>In 3D, the frame is set under Camera in the 3D panel.</p>
       </section>
@@ -295,13 +298,30 @@ input[type=range]{accent-color:var(--accent)}
       </section>
 
       <section class="block">
-        <div class="bhead"><h2>Layers</h2><button class="btn small" id="addLayer" type="button">+ Layer</button></div>
+        <div class="bhead"><h2>Layers</h2><span class="row2" style="gap:6px"><label class="btn small" for="addPicFile" title="Each image becomes its own layer">+ Image</label><button class="btn small ghost" id="addLayer" type="button" title="A blank layer to paint on">+ Blank</button></span></div>
+        <input type="file" id="addPicFile" accept="image/*,.svg" multiple hidden>
         <ol class="layers" id="layers"></ol>
       </section>
 
       <section class="block">
         <div class="bhead"><h2 id="targetTitle">Layer</h2><span class="hint" id="targetHint"></span></div>
         <div id="layerSettings">
+          <div class="picrow"><img class="lthumb" id="picThumb" alt=""><div class="picinfo"><strong id="picName">Blank</strong><span class="hint" id="picInfo"></span></div></div>
+          <div class="row2">
+            <label class="btn small" for="picFile" id="picAdd">Add picture…</label>
+            <input type="file" id="picFile" accept="image/*,.svg" hidden>
+            <button class="btn small ghost" id="picClear" type="button">Clear picture</button>
+          </div>
+          <div id="picPlace">
+            <div class="prm"><label for="pFit">Fit</label><select class="sel" id="pFit">
+              <option value="contain">Fit inside</option><option value="cover">Fill and crop</option><option value="stretch">Stretch</option></select></div>
+            <div class="prm"><label for="pScale">Scale</label><input type="range" id="pScale" data-pk="scale" min="5" max="400" step="1" value="100"><output id="pScaleOut">100%</output></div>
+            <div class="prm"><label for="pX">Move X</label><input type="range" id="pX" data-pk="x" min="-100" max="100" step=".5" value="0"><output id="pXOut">0%</output></div>
+            <div class="prm"><label for="pY">Move Y</label><input type="range" id="pY" data-pk="y" min="-100" max="100" step=".5" value="0"><output id="pYOut">0%</output></div>
+            <div class="prm"><label for="pRot">Rotate</label><input type="range" id="pRot" data-pk="rot" min="-180" max="180" step="1" value="0"><output id="pRotOut">0°</output></div>
+            <div class="prm"><label for="pClip">Clip to picture</label><input type="checkbox" class="sw chk" id="pClip" checked></div>
+            <p class="hint" style="margin:0">Drag the picture on the canvas to move it, Alt-scroll to scale it. Click a picture to select its layer; Shift-drag moves this one when it's underneath another. Layers that share a picture move together. With Clip off, effects fill the whole canvas.</p>
+          </div>
           <div class="prm"><label for="lname">Name</label><input class="txt" id="lname" maxlength="32"></div>
           <div class="prm"><label for="lblend">Blend</label>
             <select class="sel" id="lblend">
@@ -312,7 +332,7 @@ input[type=range]{accent-color:var(--accent)}
           <div class="prm"><label for="lop">Opacity</label><input type="range" id="lop" min="0" max="100" step="1" value="100"><output id="lopOut">100%</output></div>
           <details class="mask" id="maskBox">
             <summary>Tone mask</summary>
-            <p class="hint">Show this layer only where the original image falls in this tonal range.</p>
+            <p class="hint">Show this layer only where its own picture falls in this tonal range.</p>
             <div class="prm"><label for="mlo">From</label><input type="range" id="mlo" min="0" max="255" step="1" value="0"><output id="mloOut">0</output></div>
             <div class="prm"><label for="mhi">To</label><input type="range" id="mhi" min="0" max="255" step="1" value="255"><output id="mhiOut">255</output></div>
             <div class="prm"><label for="mfe">Feather</label><input type="range" id="mfe" min="0" max="80" step="1" value="24"><output id="mfeOut">24</output></div>
@@ -731,26 +751,46 @@ const state={layers:[],global:[],globalOn:true,target:null,ink:'#1a1a1a',paper:'
 function makeItem(type,over={},seed){const d=FX[type],params={};d.params.forEach(q=>params[q.key]=q.def);Object.assign(params,over||{});
   return{uid:uid++,type,on:true,open:false,seed:seed??((Math.random()*1e9)|0),params}}
 const hydItems=a=>(a||[]).filter(i=>FX[i.type]).map(i=>{const it=makeItem(i.type,i.params,i.seed);it.on=i.on!==false;it.open=!!i.open;return it});
+/* v11: every layer holds its own picture (img = picture id, or null for a blank paper layer), where it sits on the
+   canvas (pos), whether its effects are clipped to the picture (clip), and its own brush paint (strokes, not saved). */
+const POS0=()=>({fit:'contain',scale:100,x:0,y:0,rot:0});
 function makeLayer(o={}){return{uid:uid++,name:o.name||'Layer',visible:o.visible!==false,opacity:o.opacity??100,blend:o.blend||'normal',
-  mask:{...MASK0(),...(o.mask||{})},stack:hydItems(o.stack)}}
+  mask:{...MASK0(),...(o.mask||{})},stack:hydItems(o.stack),img:o.img??null,pos:{...POS0(),...(o.pos||{})},clip:o.clip!==false,
+  strokes:Array.isArray(o.strokes)?o.strokes:[],pv:0}}
 const dryItems=a=>a.map(i=>({type:i.type,on:i.on,open:i.open,seed:i.seed,params:{...i.params}}));
-function toData(){return{ink:state.ink,paper:state.paper,grain:state.paperGrain,globalOn:state.globalOn,
-  layers:state.layers.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,mask:{...l.mask},stack:dryItems(l.stack)})),
+/* full=false is the preset format (unchanged from v10): no pictures or placement */
+function dryLayer(l,full){const o={name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,mask:{...l.mask},stack:dryItems(l.stack)};
+  if(full){o.img=l.img;o.pos={...l.pos};o.clip=l.clip}return o}
+function toData(full=true){return{ink:state.ink,paper:state.paper,grain:state.paperGrain,globalOn:state.globalOn,
+  layers:state.layers.map(l=>dryLayer(l,full)),
   global:dryItems(state.global),v3:{...state.v3}}}
 function fromData(d){state.layers=(d.layers||[]).map(makeLayer);if(!state.layers.length)state.layers=[makeLayer({name:'Layer 1'})];
   state.global=hydItems(d.global);state.globalOn=d.globalOn!==false;
   if(d.ink)state.ink=d.ink;if(d.paper)state.paper=d.paper;state.paperGrain=+d.grain||0;
   if(d.v3&&typeof d.v3==='object')state.v3={...V3DEF(),...d.v3};
   const top=state.layers[0];state.target=top.uid;const last=top.stack[top.stack.length-1];if(last&&!top.stack.some(i=>i.open))last.open=true}
-function applyLook(d){fromData(JSON.parse(JSON.stringify(d)));syncColors();buildAll();sync3D();if(m3.active){if(m3.kind!=='model')rebuild();applyMat();srcVer++;baseCache=null}save();schedule()}
+/* A preset replaces the selected layer and every layer that shares its picture. Other pictures in the collage stay as they are. */
+function applyLook(d){d=JSON.parse(JSON.stringify(d));const L=state.layers,cur=curLayer()||L[0],img=cur?cur.img:null,
+    pos=cur?{...cur.pos}:POS0(),clip=cur?cur.clip:true,grp=L.filter(l=>l.img===img),paintS=cur&&cur.strokes.length?cur.strokes:(grp.find(l=>l.strokes.length)||{strokes:[]}).strokes;
+  const at=L.slice(0,Math.max(0,L.indexOf(grp[0]))).filter(l=>l.img!==img).length,rest=L.filter(l=>l.img!==img);
+  let nl=(d.layers||[]).map(o=>makeLayer({...o,img,pos,clip,strokes:paintS}));if(!nl.length)nl=[makeLayer({name:'Layer 1',img,pos,clip,strokes:paintS})];
+  rest.splice(at,0,...nl);state.layers=rest;
+  state.global=hydItems(d.global);state.globalOn=d.globalOn!==false;if(d.ink)state.ink=d.ink;if(d.paper)state.paper=d.paper;state.paperGrain=+d.grain||0;
+  if(d.v3&&typeof d.v3==='object')state.v3={...V3DEF(),...d.v3};
+  const top=nl[0];state.target=top.uid;const last=top.stack[top.stack.length-1];if(last&&!top.stack.some(i=>i.open))last.open=true;
+  syncColors();buildAll();sync3D();if(m3.active){if(m3.kind!=='model')rebuild();applyMat();srcVer++}save();schedule()}
 
 const KEY='distort-press-v2',UKEY='distort-press-presets-v1';
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify({data:toData(),preview:state.preview,exportSize:state.exportSize,canvas:state.canvas,svgOpt:state.svgOpt}))}catch(e){}}
+function saveNow(){if(!booting)gcPics();try{localStorage.setItem(KEY,JSON.stringify({data:toData(),preview:state.preview,exportSize:state.exportSize,canvas:state.canvas,svgOpt:state.svgOpt}))}catch(e){}}
 function load(){try{let s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(!s){const old=JSON.parse(localStorage.getItem('distort-press-v1')||'null');
       if(old&&Array.isArray(old.stack))s={data:{ink:old.ink,paper:old.paper,grain:old.paperGrain,layers:[{name:'Layer 1',stack:old.stack}],global:[]},preview:old.preview,exportSize:old.exportSize}}
-    if(!s||!s.data)return false;fromData(s.data);state.preview=+s.preview||900;state.exportSize=String(s.exportSize||'2400');
+    if(!s||!s.data)return false;fromData(s.data);
+    /* saves from v10 and earlier: every layer used the one picture (the sample after a reload), placed by the Canvas settings */
+    if(!(s.data.layers||[]).some(l=>l&&typeof l==='object'&&'img' in l)){const c=s.canvas||{},pos={...POS0(),fit:c.fit||'contain',scale:+c.scale||100,x:+c.x||0,y:+c.y||0};
+      state.layers.forEach(l=>{l.img='sample';l.pos={...pos}})}
+    state.preview=+s.preview||900;state.exportSize=String(s.exportSize||'2400');
     if(s.canvas&&typeof s.canvas==='object')state.canvas={...CANVAS0(),...s.canvas};if(s.svgOpt&&typeof s.svgOpt==='object')state.svgOpt={...SVGOPT0(),...s.svgOpt};return true}catch(e){return false}}
 let userPresets=[];
 function loadUser(){try{const a=JSON.parse(localStorage.getItem(UKEY)||'[]');userPresets=Array.isArray(a)?a.filter(p=>p&&p.name&&p.data):[]}catch(e){userPresets=[]}}
@@ -813,10 +853,11 @@ function render3D(L){const{THREE,renderer,scene,sun,amb,pcam,ocam,maxPx}=T,v=sta
   const g=v.bg/255;renderer.setClearColor(new THREE.Color().setRGB(g,g,g,THREE.SRGBColorSpace),1);
   renderer.setSize(rw,rh,false);renderer.render(scene,cam);
   const c=mkCanvas(w,h),x=ctx2d(c);x.imageSmoothingQuality='high';x.drawImage(renderer.domElement,0,0,w,h);return c}
-function touch3D(){srcVer++;baseCache=null;save();schedule()}
-function show3D(){$('#m3Block').hidden=!m3.active;$('#m3Name').textContent=m3.name;$('#view').classList.toggle('orbit',m3.active);
-  $('#reliefBtn').hidden=m3.active;$('#canvasBody').hidden=m3.active;$('#canvas3dHint').hidden=!m3.active;
-  document.querySelectorAll('.m3sec[data-kind]').forEach(s=>{const k=s.dataset.kind;s.hidden=!!k&&k!==m3.kind})}
+function touch3D(){srcVer++;save();schedule()}
+function show3D(){$('#m3Body').hidden=!m3.active;$('#m3Close').hidden=!m3.active;$('#m3Name').textContent=m3.name;$('#view').classList.toggle('orbit',m3.active);
+  $('#canvasBody').hidden=m3.active;$('#canvas3dHint').hidden=!m3.active;
+  document.querySelectorAll('.m3sec[data-kind]').forEach(s=>{const k=s.dataset.kind;s.hidden=!!k&&k!==m3.kind});syncCursor()}
+function exit3D(){if(m3.active){m3.active=false;show3D()}}
 
 /* ---------- SVG extrusion & image relief ---------- */
 function buildSVG(){const{THREE,SVGLoader}=T,v=state.v3,{data,box}=m3.svg,S=box.size,paths=data.paths,n=paths.length;
@@ -908,7 +949,7 @@ function svgToCanvas(text,max=2400){return new Promise((res,rej)=>{
   else if(w>0&&h>0)svg.setAttribute('viewBox',`0 0 ${w} ${h}`);else{w=h=1000}
   const s=max/Math.max(w,h),W=Math.round(w*s),H=Math.round(h*s);svg.setAttribute('width',W);svg.setAttribute('height',H);
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'})),im=new Image();
-  im.onload=()=>{const cut=cutCopy(im,W,H),c=mkCanvas(W,H),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);URL.revokeObjectURL(url);res({c,cut})};
+  im.onload=()=>{const c=mkCanvas(W,H),x=c.getContext('2d');x.drawImage(im,0,0,W,H);URL.revokeObjectURL(url);res({c})};
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('svg draw'))};im.src=url})}
 async function extrudeSVG(text,name){if(!T)toast('Loading the 3D engine…');
   try{await ensureThree()}catch(e){console.error(e);engineFail();return}
@@ -917,22 +958,26 @@ async function extrudeSVG(text,name){if(!T)toast('Loading the 3D engine…');
   if(!box){toast('No shapes found in that SVG. Convert text to outlines and try again.');return}
   m3.kind='svg';m3.svg={data,box};m3.name=name;
   if(buildSVG())toast('Extruded '+name+'. Drag the picture to spin it.');else m3.kind='model'}
-async function makeRelief(name){if(!src)return;if(!T)toast('Loading the 3D engine…');
+/* relief from a picture: the one given, else the selected layer's picture, else the whole canvas as it looks without effects */
+async function makeRelief(name,pic){if(booting)return;const p=pic||picOf(curLayer()),from=p?p.c:composeOriginal(1600,true);
+  if(!T)toast('Loading the 3D engine…');
   try{await ensureThree()}catch(e){console.error(e);engineFail();return}
   if(m3.reliefTex){m3.reliefTex.dispose();m3.reliefTex=null}
-  let c=srcCut;
-  if(!c){const m=1600,s=Math.min(1,m/Math.max(src.width,src.height));c=mkCanvas(Math.round(src.width*s),Math.round(src.height*s));
-    c.getContext('2d').drawImage(src,0,0,c.width,c.height)}
-  m3.kind='relief';m3.relief=c;m3.reliefCut=!!srcCut;m3.name=name||'Relief';
+  const cut=p?cutCopy(from,from.width,from.height):null;let c=cut;
+  if(!c){const m=1600,s=Math.min(1,m/Math.max(from.width,from.height));c=mkCanvas(Math.max(1,Math.round(from.width*s)),Math.max(1,Math.round(from.height*s)));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(from,0,0,c.width,c.height)}
+  m3.kind='relief';m3.relief=c;m3.reliefCut=!!cut;m3.name=name||(p?'Relief · '+p.name:'Relief · canvas');
   if(buildRelief())toast('Relief made. Tilt it and move the light to bring out the depth.');else m3.kind='model'}
 let svgPending=null;
-function askSVG(file){file.text().then(text=>{svgPending={text,name:file.name};$('#svgAskName').textContent=file.name;$('#svgAsk').hidden=false;
+function askSVG(file,replace=null){file.text().then(text=>{svgPending={text,name:file.name,replace};$('#svgAskName').textContent=file.name;$('#svgAsk').hidden=false;
     $('#svgAsk [data-svg="extrude"]').focus()}).catch(()=>toast('Could not read that SVG.'))}
 $('#svgAsk').addEventListener('click',async e=>{const b=e.target.closest('[data-svg]');if(!b&&e.target!==e.currentTarget)return;
   $('#svgAsk').hidden=true;const p=svgPending;svgPending=null;const a=b?b.dataset.svg:'cancel';if(!p||a==='cancel')return;
   if(a==='extrude'){extrudeSVG(p.text,p.name);return}
   let r;try{r=await svgToCanvas(p.text)}catch(err){console.error(err);toast('Could not draw that SVG.');return}
-  setSource(r.c,r.cut);if(a==='relief')makeRelief('Relief · '+p.name);else toast('Loaded '+p.name)});
+  const blob=await new Promise(res=>r.c.toBlob(res,'image/png')),pic=addPic(r.c,p.name,undefined,blob);
+  if(p.replace&&state.layers.includes(p.replace))setLayerPic(p.replace,pic);else placePics([pic]);
+  if(a==='relief')makeRelief('Relief · '+p.name,pic)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#svgAsk').hidden){$('#svgAsk').hidden=true;svgPending=null}});
 const engineFail=()=>toast('Could not start 3D. It needs an internet connection and a browser with WebGL.');
 const RX3=/\.(glb|gltf|obj|stl)$/i,RXSVG=/\.svg$/i;
@@ -964,15 +1009,54 @@ async function sample3D(){if(!T)toast('Loading the 3D engine…');
   try{await ensureThree()}catch(e){console.error(e);engineFail();return}
   const{THREE}=T,m=new THREE.Mesh(new THREE.TorusKnotGeometry(1,.34,320,48,2,3),new THREE.MeshStandardMaterial({color:0xdcdcdc,roughness:.9}));
   if(setModel(m,'Sample · torus knot',{kind:'model'}))toast('Drag the picture to spin the model.')}
-function handleFiles(list){const files=[...(list||[])];if(!files.length)return;
-  const main=files.find(f=>RX3.test(f.name));if(main){load3D(main,files);return}
-  const svgF=files.find(f=>RXSVG.test(f.name)||f.type==='image/svg+xml');if(svgF){askSVG(svgF);return}
-  if(files.some(f=>/\.(mtl|bin)$/i.test(f.name))){toast('Add the .obj or .gltf file too.');return}
-  loadFile(files.find(f=>f.type.startsWith('image/'))||files[0])}
+const isSVG=f=>RXSVG.test(f.name)||f.type==='image/svg+xml';
+/* images each become a layer; replace = a layer whose picture they replace instead */
+async function handleFiles(list,replace=null){const files=[...(list||[])].filter(Boolean);if(!files.length)return;
+  const main=files.find(f=>RX3.test(f.name));if(main&&!replace){load3D(main,files);return}
+  const imgs=files.filter(f=>isSVG(f)||(f.type||'').startsWith('image/'));
+  if(!imgs.length){toast(files.some(f=>/\.(mtl|bin)$/i.test(f.name))?'Add the .obj or .gltf file too.':'That file is not an image or 3D model. Try JPG, PNG, WebP, SVG, .glb, .obj or .stl.');return}
+  if(imgs.length===1&&isSVG(imgs[0])){askSVG(imgs[0],replace);return}
+  const ps=await readPics(imgs);if(!ps.length)return;
+  if(replace&&state.layers.includes(replace))setLayerPic(replace,ps[0]);else placePics(ps)}
 
-/* ---------- source image ---------- */
-let src=null,srcCut=null,srcVer=0,baseCache=null;
-function setSource(c,cut=null){m3.active=false;show3D();src=c;srcCut=cut;srcVer++;baseCache=null;if(typeof syncCanvas==='function')syncCanvas();schedule()}
+/* ---------- pictures ----------
+   Every layer can hold its own picture. Pictures keep their transparency, so cut-outs sit on the layers
+   below. The image files are kept in IndexedDB, so a collage is still there after a reload. */
+let srcVer=0,booting=true;const baseCache=new Map(),pics=new Map();
+const newPicId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function makeThumb(c){const t=mkCanvas(64,64),x=t.getContext('2d'),s=Math.min(64/c.width,64/c.height),w=c.width*s,h=c.height*s;
+  x.fillStyle='#fff';x.fillRect(0,0,64,64);x.imageSmoothingQuality='high';x.drawImage(c,(64-w)/2,(64-h)/2,w,h);return t.toDataURL('image/png')}
+const BLANK_THUMB=makeThumb(mkCanvas(1,1));
+function addPic(c,name,id=newPicId(),blob=null){const p={id,name:String(name||'Picture'),c,thumb:makeThumb(c)};pics.set(id,p);
+  if(blob&&id!=='sample')idb.set('pic:'+id,{name:p.name,blob}).catch(()=>{});return p}
+const picOf=l=>l&&l.img?pics.get(l.img)||null:null;
+const usedPics=()=>new Set(state.layers.map(l=>l.img).filter(Boolean));
+const sharing=l=>l&&l.img?state.layers.filter(x=>x.img===l.img):l?[l]:[];
+/* the lowest picture sets the canvas shape when Shape is "Bottom picture's shape" */
+function refPic(){for(let i=state.layers.length-1;i>=0;i--){const p=picOf(state.layers[i]);if(p)return p}return null}
+function gcPics(){const used=usedPics();for(const id of [...pics.keys()])if(!used.has(id)&&id!=='sample'){pics.delete(id);idb.del('pic:'+id).catch(()=>{})}}
+function decodeBlob(blob){return new Promise((res,rej)=>{const url=URL.createObjectURL(blob),im=new Image();
+  im.onload=()=>{const m=4800,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=mkCanvas(Math.max(1,Math.round(im.naturalWidth*s)),Math.max(1,Math.round(im.naturalHeight*s))),x=c.getContext('2d');
+    x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c)};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('decode'))};im.src=url})}
+async function picFromFile(f){
+  if(isSVG(f)){const r=await svgToCanvas(await f.text()),blob=await new Promise(res=>r.c.toBlob(res,'image/png'));return addPic(r.c,f.name,undefined,blob)}
+  return addPic(await decodeBlob(f),f.name,undefined,f)}
+async function readPics(files){const out=[];for(const f of files){try{out.push(await picFromFile(f))}catch(e){console.error(e);toast('Could not read '+f.name)}}return out}
+const baseName=n=>String(n||'Picture').replace(/\.[a-z0-9]{2,5}$/i,'').slice(0,32)||'Picture';
+/* New pictures: while the sample is the only picture, the first one takes its place. The rest each get a new layer
+   above the selected one, with a copy of its effects, so the collage keeps one look. */
+function placePics(list){list=list.filter(Boolean);if(!list.length)return;exit3D();
+  const used=usedPics();let rest=list;
+  if(used.size&&[...used].every(id=>id==='sample')&&list[0].id!=='sample'){const p=list[0];state.layers.forEach(l=>{if(l.img==='sample'){l.img=p.id;l.pv++}});rest=list.slice(1)}
+  const cur=curLayer()||state.layers[0],at=Math.max(0,state.layers.indexOf(cur));let top=null;
+  for(const p of rest){const others=usedPics().size>0;
+    const nl=makeLayer({name:baseName(p.name),img:p.id,blend:'normal',pos:{...POS0(),scale:others?60:100},stack:cur?dryItems(cur.stack):[]});
+    state.layers.splice(at,0,nl);top=nl}
+  if(top)state.target=top.uid;srcVer++;syncCanvas();buildAll();save();schedule();
+  toast(list.length>1?`Added ${list.length} pictures`:(top?'Added ':'Loaded ')+list[0].name)}
+/* put a picture into a layer (null clears it). Layers that share the old picture change with it. */
+function setLayerPic(l,p){const ls=sharing(l);ls.forEach(x=>{x.img=p?p.id:null;x.pv++});exit3D();srcVer++;syncCanvas();buildAll();save();schedule();return ls.length}
 /* a copy of the picture with its transparency kept (max 1600px), or null when it is fully opaque.
    The relief uses it to build only the visible parts. */
 function cutCopy(im,w,h){const m=1600,s=Math.min(1,m/Math.max(w,h)),c=mkCanvas(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))),x=c.getContext('2d');
@@ -981,25 +1065,26 @@ function cutCopy(im,w,h){const m=1600,s=Math.min(1,m/Math.max(w,h)),c=mkCanvas(M
   return n>d.length/4*.002?c:null}
 const SAMPLE_IMG="data:image/png;base64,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";
 /* Sample: fills the whole stage area, on the stage's own background colour, with the logo centred */
-function loadSample(){const im=new Image();
+function makeSample(){if(pics.has('sample'))return Promise.resolve(pics.get('sample'));return new Promise(res=>{const im=new Image();
   im.onload=()=>{const cs=getComputedStyle(wrap),aw=Math.max(1,wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),ah=Math.max(1,wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));
     const L=2400,s=L/Math.max(aw,ah),W=Math.round(aw*s),H=Math.round(ah*s),c=mkCanvas(W,H),x=c.getContext('2d');
     x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--stage').trim()||'#E5E5E5';x.fillRect(0,0,W,H);
     const f=Math.min(W*.72/im.naturalWidth,H*.6/im.naturalHeight),lw=im.naturalWidth*f,lh=im.naturalHeight*f;
-    x.imageSmoothingQuality='high';x.drawImage(im,(W-lw)/2,(H-lh)/2,lw,lh);setSource(c)};
-  im.onerror=()=>toast('Could not load the sample image.');im.src=SAMPLE_IMG}
-function loadFile(file){if(!file||!file.type.startsWith('image/')){toast('That file is not an image or 3D model. Try JPG, PNG, WebP, .glb, .obj or .stl.');return}
-  const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const m=4800,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=mkCanvas(Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s)),x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const cut=cutCopy(im,c.width,c.height);URL.revokeObjectURL(url);setSource(c,cut);toast('Loaded '+file.name)};
-  im.onerror=()=>{URL.revokeObjectURL(url);toast('Could not read that image.')};im.src=url}
+    x.imageSmoothingQuality='high';x.drawImage(im,(W-lw)/2,(H-lh)/2,lw,lh);res(addPic(c,'Sample','sample'))};
+  im.onerror=()=>{toast('Could not load the sample image.');res(null)};im.src=SAMPLE_IMG})}
+async function restorePics(){const need=usedPics();if(need.has('sample'))await makeSample();
+  for(const id of need){if(pics.has(id))continue;let rec=null;try{rec=await idb.get('pic:'+id)}catch(e){}
+    if(rec&&rec.blob){try{addPic(await decodeBlob(rec.blob),rec.name,id)}catch(e){console.error(e)}}}
+  let lost=0;state.layers.forEach(l=>{if(l.img&&!pics.has(l.img)){l.img=null;lost++}});
+  if(lost)toast('Some pictures could not be brought back. Those layers are blank now.');
+  try{const used=usedPics(),ks=await idb.keys();for(const k of ks||[])if(typeof k==='string'&&k.startsWith('pic:')&&!used.has(k.slice(4)))idb.del(k).catch(()=>{})}catch(e){}}
 /* ---------- brush ----------
    Strokes are kept as points in 0–1 coordinates of the picture frame, so they render sharp at every
    preview and export size. Paint is drawn onto the picture before the layers run. */
 const BKEY='distort-press-brush-v1';
 const brush={on:false,tip:'round',size:24,tone:'ink',gray:50,op:100,sym:'off'};
 try{const b=JSON.parse(localStorage.getItem(BKEY)||'{}');if(b&&typeof b==='object')Object.assign(brush,b);brush.on=false}catch(e){}
-let strokes=[],hist=[],fut=[],paintVer=0,curStroke=null;
+let hist=[],fut=[],curStroke=null;
 function saveBrush(){try{const{on,...b}=brush;localStorage.setItem(BKEY,JSON.stringify(b))}catch(e){}}
 /* the copies a symmetry makes, as canvas transforms around the centre of a w×h frame */
 function symMats(sym,w,h){const cx=w/2,cy=h/2,M=[],add=(a,b,c,d)=>M.push([a,b,c,d,cx-a*cx-c*cy,cy-b*cx-d*cy]);add(1,0,0,1);
@@ -1039,7 +1124,7 @@ function strokeShape(x,s,w,h,col){const k=Math.max(w,h)/1000,P=s.pts,R=Math.max(
       const cx=X+Math.cos(a)*d,cy=Y+Math.sin(a)*d;x.moveTo(cx+rr,cy);x.arc(cx,cy,rr,0,6.2832)}x.fill()});return}}
 const toneCol=s=>{const v=s.tone==='ink'?0:s.tone==='paper'?255:Math.round(255*s.gray/100);return`rgb(${v},${v},${v})`};
 let scratch=null;
-function renderPaint(w,h){const list=curStroke?strokes.concat([curStroke]):strokes;if(!list.length)return null;
+function renderPaint(list,w,h){if(!list||!list.length)return null;
   const c=mkCanvas(w,h),x=c.getContext('2d');
   for(const s of list){const erase=s.tone==='erase',col=erase?'#000':toneCol(s),mats=symMats(s.sym,w,h),al=clamp(s.op/100,0,1);
     const direct=al>=1||s.tip==='soft'||s.tip==='spray';let tx=x;
@@ -1050,22 +1135,39 @@ function renderPaint(w,h){const list=curStroke?strokes.concat([curStroke]):strok
     if(!direct){x.globalAlpha=al;x.globalCompositeOperation=erase?'destination-out':'source-over';x.drawImage(scratch,0,0)}
     x.globalAlpha=1;x.globalCompositeOperation='source-over'}
   return c}
-let rawCache=null;
-function getRaw(L){const key=L+':'+srcVer;if(rawCache&&rawCache.key===key)return rawCache.c;let c;
-  if(is3D())c=render3D(L);
-  else{const cv=state.canvas,iw=src.width,ih=src.height,own=cv.shape==='image',fw=own?iw:cv.w,fh=own?ih:cv.h;
-    const s=L/Math.max(fw,fh),w=Math.max(1,Math.round(fw*s)),h=Math.max(1,Math.round(fh*s));c=mkCanvas(w,h);
-    const x=c.getContext('2d');x.fillStyle=cv.bg==='ink'?'#000':'#fff';x.fillRect(0,0,w,h);
-    let kx=w/iw,ky=h/ih;if(cv.fit==='contain')kx=ky=Math.min(kx,ky);else if(cv.fit==='cover')kx=ky=Math.max(kx,ky);
-    const sc=cv.scale/100,dw=iw*kx*sc,dh=ih*ky*sc;x.imageSmoothingQuality='high';x.drawImage(src,(w-dw)/2+cv.x/100*w,(h-dh)/2+cv.y/100*h,dw,dh)}
-  rawCache={key,c};return c}
-function getBase(L){const key=L+':'+srcVer+':'+paintVer;if(baseCache&&baseCache.key===key)return baseCache;
-  const r=getRaw(L),w=r.width,h=r.height,pc=renderPaint(w,h);let x;
-  if(pc){const c=mkCanvas(w,h);x=ctx2d(c);x.drawImage(r,0,0);x.drawImage(pc,0,0)}else x=ctx2d(r);
-  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);
-  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];baseCache={key,w,h,g};return baseCache}
-
-/* ---------- pipeline: each layer runs its stack on the original, layers composite bottom-up, then the global stack ---------- */
+/* where a picture sits in a w×h frame: centre, drawn size, rotation */
+function placeRect(p,pos,w,h){const iw=p.c.width,ih=p.c.height;let kx=w/iw,ky=h/ih;
+  if(pos.fit==='contain')kx=ky=Math.min(kx,ky);else if(pos.fit==='cover')kx=ky=Math.max(kx,ky);
+  const sc=pos.scale/100;return{cx:w/2+pos.x/100*w,cy:h/2+pos.y/100*h,dw:iw*kx*sc,dh:ih*ky*sc,rot:(pos.rot||0)*Math.PI/180}}
+function placeCanvas(p,pos,w,h,under){const r=placeRect(p,pos,w,h),c=mkCanvas(w,h),x=ctx2d(c);if(under){x.fillStyle=under;x.fillRect(0,0,w,h)}
+  x.imageSmoothingQuality='high';x.translate(r.cx,r.cy);x.rotate(r.rot);x.drawImage(p.c,-r.dw/2,-r.dh/2,r.dw,r.dh);return c}
+function frameSize(L,flat){if(!flat&&is3D())return frameWH(L);const c=state.canvas,p=c.shape==='image'?refPic():null,fw=p?p.c.width:c.w,fh=p?p.c.height:c.h,s=L/Math.max(fw,fh);
+  return[Math.max(1,Math.round(fw*s)),Math.max(1,Math.round(fh*s))]}
+let raw3D=null;
+function get3D(L){const key=L+':'+srcVer;if(raw3D&&raw3D.key===key)return raw3D.c;const c=render3D(L);raw3D={key,c};return c}
+const layerStrokes=l=>curStroke&&curStroke.lid===l.uid?l.strokes.concat([curStroke]):l.strokes;
+/* one layer's starting point: its picture (or the 3D view, or blank paper) with its paint, as gray (g) plus coverage (a, null = everywhere) */
+function getBase(l,L,useCache){const d3=is3D(),[w,h]=frameSize(L),p=d3?null:picOf(l),clip=!!p&&l.clip;
+  const key=[L,w,h,srcVer,d3?'3d':p?p.id:'-',p?JSON.stringify(l.pos):'',clip,l.uid,l.pv,curStroke&&curStroke.lid===l.uid?curStroke.pts.length:0].join('|');
+  const hit=baseCache.get(l.uid);if(hit&&hit.key===key)return hit;
+  const N=w*h,g=new Float32Array(N).fill(255);let a=null;
+  if(d3||p){const d=ctx2d(d3?get3D(L):placeCanvas(p,l.pos,w,h)).getImageData(0,0,w,h).data;if(clip)a=new Float32Array(N);
+    for(let i=0,j=0;i<N;i++,j+=4){const al=d[j+3]/255;if(clip)a[i]=al;if(al)g[i]=(.299*d[j]+.587*d[j+1]+.114*d[j+2])*al+255*(1-al)}}
+  const pc=renderPaint(layerStrokes(l),w,h);
+  if(pc){const d=pc.getContext('2d').getImageData(0,0,w,h).data;
+    for(let i=0,j=0;i<N;i++,j+=4){const pa=d[j+3]/255;if(!pa)continue;g[i]=g[i]*(1-pa)+d[j]*pa;if(a)a[i]+=pa*(1-a[i])}}
+  const b={key,w,h,g,a};if(useCache)baseCache.set(l.uid,b);return b}
+/* the canvas as it looks without effects, in colour: for "Hold to see original" and relief of a blank layer */
+const GCO={normal:'source-over',multiply:'multiply',screen:'screen',darken:'darken',lighten:'lighten',overlay:'overlay',difference:'difference',exclusion:'exclusion'};
+function composeOriginal(L,flat){const d3=!flat&&is3D(),[w,h]=frameSize(L,flat),c=mkCanvas(w,h),x=c.getContext('2d');
+  x.fillStyle=state.canvas.bg==='ink'?'#000':'#fff';x.fillRect(0,0,w,h);if(d3)x.drawImage(get3D(L),0,0,w,h);
+  for(let i=state.layers.length-1;i>=0;i--){const l=state.layers[i];if(!l.visible||l.opacity<=0)continue;const p=d3?null:picOf(l),pc=renderPaint(layerStrokes(l),w,h);
+    if(d3&&!pc)continue;let t;
+    if(p)t=placeCanvas(p,l.pos,w,h,l.clip?null:'#fff');else{t=mkCanvas(w,h);if(!d3){const tx=t.getContext('2d');tx.fillStyle='#fff';tx.fillRect(0,0,w,h)}}
+    if(pc)t.getContext('2d').drawImage(pc,0,0);
+    x.globalAlpha=l.opacity/100;x.globalCompositeOperation=GCO[l.blend]||'source-over';x.drawImage(t,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+  return c}
+/* ---------- pipeline: each layer runs its stack on its own picture, layers composite bottom-up (only where their picture is, unless Clip is off), then the global stack ---------- */
 function runStack(cur,stack,k){for(const it of stack){if(!it.on)continue;try{const r=FX[it.type].run(cur,it.params,k,rngFrom(it.seed));if(r&&r.g)cur=r}catch(e){console.error(it.type,e)}}return cur}
 const BLEND={
   normal:(a,b)=>b, multiply:(a,b)=>a*b, screen:(a,b)=>1-(1-a)*(1-b), darken:(a,b)=>a<b?a:b, lighten:(a,b)=>a>b?a:b,
@@ -1076,14 +1178,16 @@ function maskFor(b,l,k){const m=l.mask;if(m.lo<=0&&m.hi>=255&&!m.invert)return n
 const layerCache=new Map();
 const stackKey=st=>JSON.stringify(st.map(i=>[i.type,i.on,i.seed,i.params]));
 function cached(id,key,make,useCache){if(!useCache)return make();const c=layerCache.get(id);if(c&&c.key===key)return c.val;const val=make();layerCache.set(id,{key,val});return val}
-function process(L,useCache){const b=getBase(L),k=Math.max(b.w,b.h)/1000,N=b.w*b.h,comp=new Float32Array(N).fill(255),pre=L+':'+srcVer+':'+paintVer+':';
-  if(useCache){const live=new Set();state.layers.forEach(l=>{live.add('L'+l.uid+'@'+L);live.add('M'+l.uid+'@'+L)});
-    for(const id of layerCache.keys()){const at=+id.split('@')[1];if(!live.has(id)&&(at===L||layerCache.size>24))layerCache.delete(id)}}
+function process(L,useCache){const[w,h]=frameSize(L),k=Math.max(w,h)/1000,N=w*h,comp=new Float32Array(N).fill(state.canvas.bg==='ink'?0:255);
+  if(useCache){const live=new Set(),lu=new Set();state.layers.forEach(l=>{live.add('L'+l.uid+'@'+L);live.add('M'+l.uid+'@'+L);lu.add(l.uid)});
+    for(const id of layerCache.keys()){const at=+id.split('@')[1];if(!live.has(id)&&(at===L||layerCache.size>24))layerCache.delete(id)}
+    for(const id of baseCache.keys())if(!lu.has(id))baseCache.delete(id)}
   for(let li=state.layers.length-1;li>=0;li--){const l=state.layers[li];if(!l.visible||l.opacity<=0)continue;
-    const out=cached('L'+l.uid+'@'+L,pre+stackKey(l.stack),()=>runStack({w:b.w,h:b.h,g:new Float32Array(b.g)},l.stack,k).g,useCache),
-      mask=cached('M'+l.uid+'@'+L,pre+JSON.stringify(l.mask),()=>maskFor(b,l,k),useCache),op=l.opacity/100,f=BLEND[l.blend]||BLEND.normal;
-    for(let i=0;i<N;i++){const a=comp[i]/255,v=out[i],bb=(v<0?0:v>255?255:v)/255,al=mask?op*mask[i]:op;comp[i]=(a+(f(a,bb)-a)*al)*255}}
-  let cur={w:b.w,h:b.h,g:comp};if(state.globalOn)cur=runStack(cur,state.global,k);return cur}
+    const b=getBase(l,L,useCache),A=b.a,
+      out=cached('L'+l.uid+'@'+L,b.key+stackKey(l.stack),()=>runStack({w,h,g:new Float32Array(b.g)},l.stack,k).g,useCache),
+      mask=cached('M'+l.uid+'@'+L,b.key+JSON.stringify(l.mask),()=>maskFor(b,l,k),useCache),op=l.opacity/100,f=BLEND[l.blend]||BLEND.normal;
+    for(let i=0;i<N;i++){let al=mask?op*mask[i]:op;if(A)al*=A[i];if(al<=0)continue;const a=comp[i]/255,v=out[i],bb=(v<0?0:v>255?255:v)/255;comp[i]=(a+(f(a,bb)-a)*al)*255}}
+  let cur={w,h,g:comp};if(state.globalOn)cur=runStack(cur,state.global,k);return cur}
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 function paint(canvas,img){const{w,h,g}=img;canvas.width=w;canvas.height=h;const x=canvas.getContext('2d'),id=x.createImageData(w,h),d=id.data;
   const[ir,ig,ib]=hex(state.ink),[pr,pg,pb]=hex(state.paper),gr=state.paperGrain,rnd=rngFrom(77);
@@ -1094,7 +1198,7 @@ function paint(canvas,img){const{w,h,g}=img;canvas.width=w;canvas.height=h;const
 const view=$('#view'),wrap=$('#wrap'),statusEl=$('#status');
 let pending=false,comparing=false,dragging=false,lastMs=0,wasDraft=false;
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
-function draw(){if(!src)return;const t0=performance.now(),draft=dragging&&lastMs>90,L=draft?Math.round(state.preview/2):state.preview;
+function draw(){if(booting)return;const t0=performance.now(),draft=dragging&&lastMs>90,L=draft?Math.round(state.preview/2):state.preview;
   const img=process(L,true);if(!comparing)paint(view,img);fit();const ms=performance.now()-t0;if(!draft)lastMs=ms;wasDraft=draft;
   const nl=state.layers.filter(l=>l.visible).length,tag=is3D()?'3D · ':'';
   statusEl.textContent=draft?`${tag}Draft while dragging · ${Math.round(ms)} ms`:`${tag}${img.w} × ${img.h} px · ${nl} layer${nl===1?'':'s'} · ${Math.round(ms)} ms`}
@@ -1132,7 +1236,7 @@ m3P.addEventListener('input',e=>{const k=e.target.dataset.k3;if(!k)return;const 
 $('#m3Views').innerHTML=Object.keys(VIEWS).map(k=>`<button class="chip" type="button" data-view="${esc(k)}">${esc(k)}</button>`).join('')+'<button class="chip" type="button" data-view="reset">Reset camera</button>';
 $('#m3Views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=state.v3,k=b.dataset.view;
   if(k==='reset')Object.assign(v,{rx:0,ry:0,rz:0,zoom:1,px:0,py:0});else[v.rx,v.ry,v.rz]=VIEWS[k];sync3D();touch3D()});
-$('#m3Close').addEventListener('click',()=>{m3.active=false;show3D();srcVer++;baseCache=null;schedule()});
+$('#m3Close').addEventListener('click',()=>{m3.active=false;show3D();srcVer++;schedule()});
 /* drag on the picture to spin, shift-drag to roll, wheel to zoom */
 let orb=null;
 view.addEventListener('pointerdown',e=>{if(!is3D()||e.button>0||brush.on)return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch(_){}orb={x:e.clientX,y:e.clientY};dragging=true});
@@ -1141,14 +1245,14 @@ view.addEventListener('pointermove',e=>{if(!orb)return;const dx=e.clientX-orb.x,
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>view.addEventListener(t,()=>{orb=null}));
 view.addEventListener('wheel',e=>{if(!is3D()||brush.on||e.ctrlKey||e.metaKey)return;e.preventDefault();const v=state.v3;v.zoom=+clamp(v.zoom*Math.exp(-e.deltaY*.0015),.3,4).toFixed(2);sync3D();touch3D()},{passive:false});
 $('#sample3dBtn').addEventListener('click',sample3D);
-$('#reliefBtn').addEventListener('click',()=>makeRelief('Relief'));
+$('#reliefBtn').addEventListener('click',()=>makeRelief());
 
 /* ---------- UI: brush ---------- */
 const ov=$('#brushOv');let hover=null;
 function drawOv(){const r=view.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
   ov.style.left=(r.left-wr.left+wrap.scrollLeft)+'px';ov.style.top=(r.top-wr.top+wrap.scrollTop)+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';
   const W=Math.max(1,Math.round(r.width*dpr)),H=Math.max(1,Math.round(r.height*dpr));if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H}
-  const x=ov.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);if(!brush.on||comparing)return;
+  const x=ov.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);if(comparing)return;if(!brush.on){drawSel(x,W,H,dpr);return}
   const cx=W/2,cy=H/2,L=Math.hypot(W,H);
   /* symmetry guides */
   x.save();x.lineWidth=dpr;x.setLineDash([4*dpr,5*dpr]);x.strokeStyle='rgba(29,29,27,.4)';
@@ -1169,35 +1273,37 @@ function syncBrush(){for(const k in bIds)$(bIds[k]).value=brush[k];
   $('#bSizeOut').textContent=brush.size+'px';$('#bGrayOut').textContent=brush.gray+'%';$('#bOpOut').textContent=brush.op+'%';
   $('#bGrayRow').hidden=brush.tone!=='gray';
   $('#brushOn').checked=brush.on;$('#brushBtn').setAttribute('aria-pressed',String(brush.on));$('#brushBody').hidden=!brush.on;
-  view.classList.toggle('painting',brush.on);syncHist()}
-function syncHist(){$('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;$('#bClear').disabled=!strokes.length}
+  view.classList.toggle('painting',brush.on);syncHist();syncCursor()}
+/* paint goes on the selected layer (the top layer while Global is selected) */
+const paintLayer=()=>curLayer()||state.layers[0];
+function syncHist(){const l=paintLayer();$('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;$('#bClear').disabled=!(l&&l.strokes.length)}
 function setBrush(on){brush.on=!!on;if(!on){curStroke=null;hover=null}syncBrush();drawOv();
   if(on&&is3D())toast('Painting on the 3D view. Turn the brush off to spin the model again.')}
-function commit(next){hist.push(strokes);if(hist.length>300)hist.shift();fut=[];strokes=next;paintVer++;syncHist();schedule()}
-function undo(){if(!hist.length)return;fut.push(strokes);strokes=hist.pop();paintVer++;syncHist();schedule()}
-function redo(){if(!fut.length)return;hist.push(strokes);strokes=fut.pop();paintVer++;syncHist();schedule()}
+/* history entries are {lid, s}: a layer and its paint before the change. Entries for deleted layers are skipped. */
+function commit(lid,next){const l=layerById(lid);if(!l)return;hist.push({lid,s:l.strokes});if(hist.length>300)hist.shift();fut=[];l.strokes=next;l.pv++;syncHist();schedule()}
+function step(from,to){while(from.length){const e=from.pop(),l=layerById(e.lid);if(!l)continue;to.push({lid:e.lid,s:l.strokes});l.strokes=e.s;l.pv++;break}syncHist();schedule()}
+function undo(){step(hist,fut)}
+function redo(){step(fut,hist)}
 $('#brushBody').addEventListener('input',e=>{const k=e.target.dataset.b;if(!k)return;brush[k]=e.target.type==='range'?+e.target.value:e.target.value;syncBrush();saveBrush();drawOv()});
 $('#brushOn').addEventListener('change',e=>setBrush(e.target.checked));
 $('#brushBtn').addEventListener('click',()=>{setBrush(!brush.on);if(brush.on)$('#brushBlock').scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('#bUndo').addEventListener('click',undo);
 $('#bRedo').addEventListener('click',redo);
-$('#bClear').addEventListener('click',()=>{if(!strokes.length)return;commit([]);toast('Paint cleared. Undo brings it back.')});
-$('#bBlank').addEventListener('click',()=>{const cv=state.canvas,own=cv.shape==='image',w=own?(src&&!is3D()?src.width:2400):cv.w,h=own?(src&&!is3D()?src.height:2400):cv.h,c=mkCanvas(w,h),x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,w,h);setSource(c);toast('Blank page. Paint on it, or add Kaleidoscope to a layer.')});
+$('#bClear').addEventListener('click',()=>{const l=paintLayer();if(!l||!l.strokes.length)return;commit(l.uid,[]);toast('Paint cleared from '+l.name+'. Undo brings it back.')});
 const toNorm=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
 const pres=e=>e.pointerType==='pen'?clamp((e.pressure||.5)*1.5,.08,1.5):1;
-view.addEventListener('pointerdown',e=>{if(!brush.on||!src||e.button>0)return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch(_){}
+view.addEventListener('pointerdown',e=>{const pl=paintLayer();if(!brush.on||booting||!pl||e.button>0)return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch(_){}
   const[nx,ny]=toNorm(e);hover=[nx,ny];
-  curStroke={tip:brush.tip,size:brush.size,tone:brush.tone,gray:brush.gray,op:brush.op,sym:brush.sym,pen:e.pointerType==='pen',seed:(Math.random()*1e9)|0,pts:[[nx,ny,pres(e)]]};
-  dragging=true;paintVer++;schedule();drawOv()});
+  curStroke={lid:pl.uid,tip:brush.tip,size:brush.size,tone:brush.tone,gray:brush.gray,op:brush.op,sym:brush.sym,pen:e.pointerType==='pen',seed:(Math.random()*1e9)|0,pts:[[nx,ny,pres(e)]]};
+  dragging=true;pl.pv++;schedule();drawOv()});
 view.addEventListener('pointermove',e=>{if(!brush.on)return;hover=toNorm(e);
   if(curStroke){const r=view.getBoundingClientRect(),evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];let added=false;
     for(const ev of (evs.length?evs:[e])){const[nx,ny]=toNorm(ev),l=curStroke.pts[curStroke.pts.length-1];
       if(Math.hypot((nx-l[0])*r.width,(ny-l[1])*r.height)<1.2)continue;curStroke.pts.push([nx,ny,pres(ev)]);added=true}
-    if(added){paintVer++;schedule()}}
+    if(added){const l=layerById(curStroke.lid);if(l)l.pv++;schedule()}}
   drawOv()});
-const endStroke=()=>{if(!curStroke)return;const s=curStroke;curStroke=null;s.pts=s.pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5),+p[2].toFixed(3)]);
-  commit(strokes.concat([s]));dragging=false;drawOv()};
+const endStroke=()=>{if(!curStroke)return;const s=curStroke,l=layerById(s.lid);curStroke=null;s.pts=s.pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5),+p[2].toFixed(3)]);
+  if(l)commit(l.uid,l.strokes.concat([s]));dragging=false;drawOv();buildLayers()};
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>view.addEventListener(t,endStroke));
 view.addEventListener('pointerleave',()=>{if(!curStroke){hover=null;drawOv()}});
 document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName;
@@ -1218,13 +1324,14 @@ function buildLayers(){curLayer();const n=state.layers.length;
   const g=`<li class="lyr global${state.target==='global'?' sel':''}${state.globalOn?'':' hiddenL'}">
     <input type="checkbox" class="sw" data-lact="vis" data-lid="global" aria-label="Turn global effects on or off"${state.globalOn?' checked':''}>
     <button class="lname" type="button" data-lact="select" data-lid="global"><strong>Global</strong><span>After all layers · ${state.global.length} fx</span></button></li>`;
-  layersEl.innerHTML=g+state.layers.map((l,i)=>`<li class="lyr${state.target===l.uid?' sel':''}${l.visible?'':' hiddenL'}">
+  layersEl.innerHTML=g+state.layers.map((l,i)=>{const p=picOf(l);return `<li class="lyr${state.target===l.uid?' sel':''}${l.visible?'':' hiddenL'}">
     <input type="checkbox" class="sw" data-lact="vis" data-lid="${l.uid}" aria-label="Show ${esc(l.name)}"${l.visible?' checked':''}>
-    <button class="lname" type="button" data-lact="select" data-lid="${l.uid}"><strong>${esc(l.name)}</strong><span>${BL[l.blend]} · ${l.opacity}% · ${l.stack.length} fx${masked(l)?' · masked':''}</span></button>
+    <img class="lthumb" src="${p?p.thumb:BLANK_THUMB}" alt="" data-lact="select" data-lid="${l.uid}">
+    <button class="lname" type="button" data-lact="select" data-lid="${l.uid}"><strong>${esc(l.name)}</strong><span>${p?esc(baseName(p.name)):'Blank'} · ${BL[l.blend]} · ${l.opacity}% · ${l.stack.length} fx${masked(l)?' · masked':''}${l.strokes.length?' · paint':''}</span></button>
     <button class="ib" type="button" data-lact="up" data-lid="${l.uid}" aria-label="Move layer up"${i===0?' disabled':''}>↑</button>
     <button class="ib" type="button" data-lact="down" data-lid="${l.uid}" aria-label="Move layer down"${i===n-1?' disabled':''}>↓</button>
     <button class="ib" type="button" data-lact="dup" data-lid="${l.uid}" aria-label="Duplicate layer">⧉</button>
-    <button class="ib del" type="button" data-lact="del" data-lid="${l.uid}" aria-label="Delete layer"${n<2?' disabled':''}>✕</button></li>`).join('')}
+    <button class="ib del" type="button" data-lact="del" data-lid="${l.uid}" aria-label="Delete layer"${n<2?' disabled':''}>✕</button></li>`}).join('');syncCursor()}
 layersEl.addEventListener('click',e=>{const b=e.target.closest('[data-lact]');if(!b||b.dataset.lact==='vis')return;
   const id=b.dataset.lid==='global'?'global':+b.dataset.lid,a=b.dataset.lact,L=state.layers,i=L.findIndex(l=>l.uid===id);
   if(a==='select'){state.target=id;buildAll();save();return}
@@ -1236,13 +1343,14 @@ layersEl.addEventListener('click',e=>{const b=e.target.closest('[data-lact]');if
 layersEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.lact!=='vis')return;
   if(t.dataset.lid==='global')state.globalOn=t.checked;else{const l=layerById(+t.dataset.lid);if(l)l.visible=t.checked}
   buildLayers();save();schedule()});
-$('#addLayer').addEventListener('click',()=>{const nl=makeLayer({name:'Layer '+(state.layers.length+1),blend:'multiply'});state.layers.unshift(nl);state.target=nl.uid;buildAll();save();schedule()});
+$('#addLayer').addEventListener('click',()=>{const nl=makeLayer({name:'Blank '+(state.layers.length+1),blend:'multiply'});state.layers.unshift(nl);state.target=nl.uid;buildAll();save();schedule()});
 
 /* ---------- UI: selected layer / global ---------- */
 const lname=$('#lname'),lblend=$('#lblend'),lop=$('#lop'),mlo=$('#mlo'),mhi=$('#mhi'),mfe=$('#mfe'),minv=$('#minv');
 function buildTarget(){const l=curLayer();$('#layerSettings').hidden=!l;
   $('#targetTitle').textContent=l?'Layer · '+l.name:'Global effects';
-  $('#targetHint').textContent=l?'Starts from the original image':'Applied to the combined layers';
+  $('#targetHint').textContent=l?(l.img?"Starts from this layer's picture":'Starts from blank paper'):'Applied to the combined layers';
+  syncPic();syncHist();
   if(l){lname.value=l.name;lblend.value=l.blend;lop.value=l.opacity;$('#lopOut').textContent=l.opacity+'%';
     mlo.value=l.mask.lo;mhi.value=l.mask.hi;mfe.value=l.mask.feather;minv.checked=l.mask.invert;
     $('#mloOut').textContent=l.mask.lo;$('#mhiOut').textContent=l.mask.hi;$('#mfeOut').textContent=l.mask.feather;
@@ -1253,6 +1361,54 @@ lblend.addEventListener('change',()=>{const l=curLayer();if(!l)return;l.blend=lb
 lop.addEventListener('input',()=>{const l=curLayer();if(!l)return;l.opacity=+lop.value;$('#lopOut').textContent=l.opacity+'%';buildLayers();save();schedule()});
 [[mlo,'lo'],[mhi,'hi'],[mfe,'feather']].forEach(([el,k])=>el.addEventListener('input',()=>{const l=curLayer();if(!l)return;l.mask[k]=+el.value;$('#'+el.id+'Out').textContent=el.value;buildLayers();save();schedule()}));
 minv.addEventListener('change',()=>{const l=curLayer();if(!l)return;l.mask.invert=minv.checked;buildLayers();save();schedule()});
+
+/* picture of the selected layer */
+const pIds={scale:['#pScale','%'],x:['#pX','%'],y:['#pY','%'],rot:['#pRot','°']};
+function syncPic(){const l=curLayer();if(!l)return;const p=picOf(l),n=sharing(l).length;
+  $('#picThumb').src=p?p.thumb:BLANK_THUMB;$('#picName').textContent=p?p.name:'Blank';
+  $('#picInfo').textContent=p?`${p.c.width} × ${p.c.height} px`+(n>1?` · shared by ${n} layers`:''):'Paper to paint on. Add a picture, or keep it blank.';
+  $('#picAdd').textContent=p?'Replace picture…':'Add picture…';$('#picClear').disabled=!p;$('#picPlace').hidden=!p;
+  $('#pFit').value=l.pos.fit;$('#pClip').checked=l.clip;
+  for(const k in pIds){const[id,u]=pIds[k],v=+(+l.pos[k]).toFixed(1);$(id).value=v;$(id+'Out').textContent=v+u}}
+/* layers that share a picture move together, so a look made of several layers stays lined up */
+function setPos(l,ch){Object.assign(l.pos,ch);sharing(l).forEach(x=>{if(x!==l)x.pos={...l.pos}});syncPic();save();schedule();drawOv()}
+$('#picPlace').addEventListener('input',e=>{const l=curLayer(),k=e.target.dataset.pk;if(!l||!k)return;setPos(l,{[k]:+e.target.value})});
+$('#pFit').addEventListener('change',e=>{const l=curLayer();if(l)setPos(l,{fit:e.target.value})});
+$('#pClip').addEventListener('change',e=>{const l=curLayer();if(!l)return;l.clip=e.target.checked;save();schedule()});
+$('#picFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';const l=curLayer();if(l&&f.length)handleFiles(f,l)});
+$('#picClear').addEventListener('click',()=>{const l=curLayer();if(!l||!l.img)return;const n=setLayerPic(l,null);
+  toast(n>1?`Picture taken out of ${n} layers. They are blank paper now.`:'Picture taken out. The layer is blank paper now.')});
+$('#addPicFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';handleFiles(f)});
+let clrArm=false,clrT;
+$('#clearAllBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!usedPics().size&&!m3.active){toast('There are no pictures on the canvas.');return}
+  if(!clrArm){clrArm=true;b.textContent='Clear all pictures?';clearTimeout(clrT);clrT=setTimeout(()=>{clrArm=false;b.textContent='Clear canvas'},2500);return}
+  clrArm=false;clearTimeout(clrT);b.textContent='Clear canvas';
+  state.layers.forEach(l=>{if(l.img){l.img=null;l.pv++}});exit3D();srcVer++;syncCanvas();buildAll();save();schedule();
+  toast('Canvas cleared. Paint on it, add images, or add Kaleidoscope to a layer.')});
+
+/* move pictures on the canvas: click picks the picture's layer, drag moves it, Alt-scroll scales it */
+const hasPics=()=>state.layers.some(l=>l.img&&pics.has(l.img));
+function syncCursor(){view.classList.toggle('movable',!m3.active&&!brush.on&&hasPics())}
+function hitLayer(nx,ny){const[w,h]=frameSize(1000),X=nx*w,Y=ny*h,inside=l=>{const p=picOf(l);if(!p||!l.visible)return false;
+    const r=placeRect(p,l.pos,w,h),dx=X-r.cx,dy=Y-r.cy,c=Math.cos(-r.rot),s=Math.sin(-r.rot);return Math.abs(dx*c-dy*s)<=r.dw/2&&Math.abs(dx*s+dy*c)<=r.dh/2};
+  return state.layers.find(inside)||null}
+let mv=null,overView=false;
+/* Shift-drag moves the selected picture even when another picture lies on top of it */
+view.addEventListener('pointerdown',e=>{if(is3D()||brush.on||booting||e.button>0)return;const[nx,ny]=toNorm(e);let l=curLayer();
+  if(!(e.shiftKey&&picOf(l))){const hit=hitLayer(nx,ny);if(!hit)return;if(hit!==l){state.target=hit.uid;buildAll();save();l=hit}}
+  if(!picOf(l))return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch(_){}mv={x:e.clientX,y:e.clientY,l};dragging=true;drawOv()});
+view.addEventListener('pointermove',e=>{if(!mv)return;const r=view.getBoundingClientRect(),dx=(e.clientX-mv.x)/r.width*100,dy=(e.clientY-mv.y)/r.height*100;
+  if(!dx&&!dy)return;mv.x=e.clientX;mv.y=e.clientY;setPos(mv.l,{x:+clamp(mv.l.pos.x+dx,-100,100).toFixed(2),y:+clamp(mv.l.pos.y+dy,-100,100).toFixed(2)})});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>view.addEventListener(t,()=>{if(!mv)return;mv=null;dragging=false;if(wasDraft)schedule();drawOv()}));
+view.addEventListener('pointerenter',()=>{overView=true;drawOv()});
+view.addEventListener('pointerleave',()=>{overView=false;drawOv()});
+view.addEventListener('wheel',e=>{if(is3D()||brush.on||!e.altKey)return;const l=curLayer();if(!picOf(l))return;e.preventDefault();
+  setPos(l,{scale:Math.round(clamp(l.pos.scale*Math.exp(-e.deltaY*.0015),5,400))})},{passive:false});
+/* dashed outline of the selected picture while the pointer is over the canvas */
+function drawSel(x,W,H,dpr){const l=curLayer(),p=picOf(l);if(!p||is3D()||!(overView||mv))return;const r=placeRect(p,l.pos,W,H);
+  x.save();x.translate(r.cx,r.cy);x.rotate(r.rot);x.lineWidth=dpr;x.setLineDash([5*dpr,4*dpr]);
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3*dpr;x.strokeRect(-r.dw/2,-r.dh/2,r.dw,r.dh);
+  x.strokeStyle='#1D1D1B';x.lineWidth=dpr;x.strokeRect(-r.dw/2,-r.dh/2,r.dw,r.dh);x.restore()}
 
 /* ---------- UI: effect stack of the selected target ---------- */
 const stackEl=$('#stack');
@@ -1299,7 +1455,7 @@ upEl.addEventListener('click',e=>{const l=e.target.closest('[data-up]'),x=e.targ
   if(x){const i=+x.dataset.ux;if(pendingDel!==i){pendingDel=i;x.textContent='Delete?';clearTimeout(pdTimer);pdTimer=setTimeout(()=>{pendingDel=-1;buildUser()},2500);return}
     const n=userPresets[i].name;userPresets.splice(i,1);pendingDel=-1;saveUser();buildUser();toast('Deleted '+n)}});
 $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#presetName').value.trim();if(!name){toast('Give the preset a name first.');$('#presetName').focus();return}
-  const data=toData(),i=userPresets.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
+  const data=toData(false),i=userPresets.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
   if(i>=0)userPresets[i]={name,data};else userPresets.push({name,data});
   toast(saveUser()?(i>=0?'Updated '+name:'Saved '+name):'Saved for this session only. Browser storage is blocked here.');buildUser()});
 $('#expPresets').addEventListener('click',async()=>{if(!userPresets.length){toast('No saved presets to export yet.');return}
@@ -1321,12 +1477,12 @@ $('#swapBtn').addEventListener('click',()=>{[state.ink,state.paper]=[state.paper
 $('#preview').addEventListener('change',e=>{state.preview=+e.target.value;save();schedule()});
 $('#exportSize').addEventListener('change',e=>{state.exportSize=e.target.value;save()});
 $('#reseedBtn').addEventListener('click',()=>{state.layers.forEach(l=>l.stack.forEach(i=>i.seed=(Math.random()*1e9)|0));state.global.forEach(i=>i.seed=(Math.random()*1e9)|0);save();schedule()});
-$('#sampleBtn').addEventListener('click',loadSample);
+$('#sampleBtn').addEventListener('click',async()=>{const p=await makeSample();if(p)placePics([p])});
 $('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
 
 /* compare */
 const cmp=$('#compareBtn');
-function showOrig(){if(!src)return;comparing=true;drawOv();const x=view.getContext('2d'),o=is3D()?render3D(Math.max(view.width,view.height)):getRaw(Math.max(view.width,view.height));x.drawImage(o,0,0,view.width,view.height)}
+function showOrig(){if(booting)return;comparing=true;drawOv();const x=view.getContext('2d'),o=composeOriginal(Math.max(view.width,view.height));x.drawImage(o,0,0,view.width,view.height)}
 function hideOrig(){if(!comparing)return;comparing=false;draw();drawOv()}
 cmp.addEventListener('pointerdown',e=>{e.preventDefault();showOrig()});
 ['pointerup','pointerleave','pointercancel'].forEach(t=>cmp.addEventListener(t,hideOrig));
@@ -1339,7 +1495,7 @@ stage.addEventListener('dragenter',e=>{e.preventDefault();dc++;drop.hidden=false
 stage.addEventListener('dragover',e=>e.preventDefault());
 stage.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;drop.hidden=true}});
 stage.addEventListener('drop',e=>{e.preventDefault();dc=0;drop.hidden=true;handleFiles(e.dataTransfer&&e.dataTransfer.files)});
-window.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('input'))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)loadFile(it.getAsFile())});
+window.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('input'))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)handleFiles([it.getAsFile()])});
 
 /* toast */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
@@ -1352,7 +1508,7 @@ $('#ovClose').addEventListener('click',()=>{$('#overlay').hidden=true;if(ovUrl){
 /* output folder: picked once, remembered in IndexedDB. Each export goes into <folder>/<YYYY-MM-DD>/ */
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('distort-press',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
-  return{get:k=>tx('readonly',st=>st.get(k)),set:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
+  return{get:k=>tx('readonly',st=>st.get(k)),set:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k)),keys:()=>tx('readonly',st=>st.getAllKeys())}})();
 let outDir=null;
 const canFolder=typeof window.showDirectoryPicker==='function';
 const pad2=n=>String(n).padStart(2,'0');
@@ -1382,7 +1538,7 @@ async function deliver(blob,name,okFolder,preview){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();toast('Downloaded '+name)}catch(e){toast('Export is not available in this view.')}}
 function exportL(){const e=String(state.exportSize);if(e==='canvas')return canvasLong();const[L,up]=e.split('x').map(Number);return L||2400}
 const busy=(btn,label)=>{btn.disabled=true;const old=btn.textContent;btn.textContent=label;return()=>{btn.disabled=false;btn.textContent=old}};
-$('#exportBtn').addEventListener('click',async()=>{if(!src)return;const okFolder=await folderReady(),done=busy($('#exportBtn'),'Rendering…');
+$('#exportBtn').addEventListener('click',async()=>{if(booting)return;const okFolder=await folderReady(),done=busy($('#exportBtn'),'Rendering…');
   await new Promise(r=>setTimeout(r,40));
   try{const up=+(String(state.exportSize).split('x')[1]||1),img=process(exportL());let c=mkCanvas(img.w,img.h);paint(c,img);
     if(up>1){const u=mkCanvas(img.w*up,img.h*up),ux=u.getContext('2d');ux.imageSmoothingEnabled=false;ux.drawImage(c,0,0,u.width,u.height);c=u}
@@ -1437,7 +1593,7 @@ function syncSvgOpt(){const o=state.svgOpt;$('#soDetail').value=String(o.detail)
 $('#svgOut').addEventListener('input',e=>{const o=state.svgOpt,t=e.target;
   if(t.id==='soDetail')o.detail=+t.value;else if(t.id==='soTones')o.tones=+t.value;else if(t.id==='soSmooth')o.smooth=+t.value;
   else if(t.id==='soCurves')o.curves=t.checked;else if(t.id==='soBg')o.bg=t.checked;syncSvgOpt();save()});
-$('#svgBtn').addEventListener('click',()=>{if(!src)return;syncSvgOpt();$('#svgOut').hidden=false;$('#soGo').focus()});
+$('#svgBtn').addEventListener('click',()=>{if(booting)return;syncSvgOpt();$('#svgOut').hidden=false;$('#soGo').focus()});
 $('#soCancel').addEventListener('click',()=>{$('#svgOut').hidden=true});
 $('#svgOut').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#svgOut').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#svgOut').hidden)$('#svgOut').hidden=true});
@@ -1453,22 +1609,19 @@ $('#soGo').addEventListener('click',async()=>{const okFolder=await folderReady()
 /* ---------- canvas size & view zoom ---------- */
 const RATIOS={'1:1':1,'4:5':4/5,'3:4':3/4,'2:3':2/3,a4:1/Math.SQRT2,a4l:Math.SQRT2,'3:2':3/2,'16:9':16/9,'9:16':9/16};
 const cvClamp=v=>clamp(Math.round(+v||0),64,6000);
-function cvRatio(){const c=state.canvas;if(c.shape==='image')return src&&src.width&&src.height?src.width/src.height:1;if(c.shape==='custom')return c.w/c.h;return RATIOS[c.shape]||1}
+function cvRatio(){const c=state.canvas;if(c.shape==='image'){const p=refPic();return p?p.c.width/p.c.height:c.w/c.h}if(c.shape==='custom')return c.w/c.h;return RATIOS[c.shape]||1}
 function canvasLong(){const c=state.canvas;return Math.max(c.w,c.h)}
 function fitRatio(long){const r=cvRatio(),c=state.canvas;if(r>=1){c.w=cvClamp(long);c.h=cvClamp(long/r)}else{c.h=cvClamp(long);c.w=cvClamp(long*r)}}
 function syncCanvas(){const c=state.canvas;if(c.shape==='image')fitRatio(Math.max(c.w,c.h));
-  $('#cShape').value=c.shape;$('#cW').value=c.w;$('#cH').value=c.h;$('#cFit').value=c.fit;$('#cBg').value=c.bg;
-  $('#cScale').value=c.scale;$('#cScaleOut').textContent=c.scale+'%';$('#cX').value=c.x;$('#cXOut').textContent=c.x+'%';$('#cY').value=c.y;$('#cYOut').textContent=c.y+'%';
+  $('#cShape').value=c.shape;$('#cW').value=c.w;$('#cH').value=c.h;$('#cBg').value=c.bg;
   $('#exportCanvasOpt').textContent=`Canvas · ${c.w} × ${c.h} px`}
-function canvasChanged(){srcVer++;baseCache=null;syncCanvas();save();schedule()}
+function canvasChanged(){srcVer++;syncCanvas();save();schedule()}
 $('#cShape').addEventListener('change',e=>{const c=state.canvas;c.shape=e.target.value;if(c.shape!=='custom')fitRatio(Math.max(c.w,c.h));canvasChanged()});
 ['cW','cH'].forEach(id=>$('#'+id).addEventListener('change',e=>{const c=state.canvas,v=cvClamp(e.target.value),r=cvRatio();
   if(c.shape==='custom'){if(id==='cW')c.w=v;else c.h=v}
   else if(id==='cW'){c.w=v;c.h=cvClamp(v/r)}else{c.h=v;c.w=cvClamp(v*r)}
   state.exportSize='canvas';canvasChanged();syncColors()}));
-$('#cFit').addEventListener('change',e=>{state.canvas.fit=e.target.value;canvasChanged()});
 $('#cBg').addEventListener('change',e=>{state.canvas.bg=e.target.value;canvasChanged()});
-[['cScale','scale'],['cX','x'],['cY','y']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{state.canvas[k]=+e.target.value;canvasChanged()}));
 $('#cReset').addEventListener('click',()=>{state.canvas=CANVAS0();if(state.exportSize==='canvas')state.exportSize='2400';canvasChanged();syncColors()});
 function setVZ(z){const nz=clamp(z,.25,8);if(Math.abs(nz-vz)<1e-3&&z!==1)return;
   const fx=(wrap.scrollLeft+wrap.clientWidth/2)/Math.max(1,wrap.scrollWidth),fy=(wrap.scrollTop+wrap.clientHeight/2)/Math.max(1,wrap.scrollHeight);
@@ -1482,9 +1635,9 @@ wrap.addEventListener('scroll',()=>{if(brush.on)drawOv()});
 
 /* ---------- boot ---------- */
 loadUser();buildUser();
-if(!load())fromData(JSON.parse(JSON.stringify(BUILTIN[0].data)));
-syncCanvas();syncColors();buildAll();sync3D();syncBrush();syncFolder();
-loadSample();
+if(!load()){fromData(JSON.parse(JSON.stringify(BUILTIN[0].data)));state.layers.forEach(l=>l.img='sample')}
+syncColors();sync3D();syncBrush();syncFolder();show3D();buildAll();
+restorePics().finally(()=>{booting=false;syncCanvas();buildAll();schedule()});
 if(document.fonts&&document.fonts.load){document.fonts.load('700 20px "Courier Prime"').then(()=>schedule()).catch(()=>{})}
 })();
 </script>

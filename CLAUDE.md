@@ -3,11 +3,11 @@
 Read this first. It tells you where everything is and how Ivan likes to work.
 
 ## What it is
-Distort Press is a single-file web tool for print and glitch-style monochrome image effects. It has layers, a global effect stack, saved presets, 3D model and SVG loading, a brush, SVG export and a canvas section. All HTML, CSS, JavaScript, fonts (ES Allianz) and the DP logo are embedded in one file of about 520 KB.
+Distort Press is a single-file web tool for print and glitch-style monochrome image effects. It is a collage tool: every layer holds its own picture (or blank paper), with its own placement, effects and brush paint. It also has a global effect stack, saved presets, 3D model and SVG loading, a brush, SVG export and a canvas section. All HTML, CSS, JavaScript, fonts (ES Allianz) and the DP logo are embedded in one file of about 530 KB.
 
 ## Where things are (on Ivan's Mac)
 - **This folder is the source of truth:** `~/Library/CloudStorage/Dropbox/_GEDDI GOODS/web apps/Code/distort-press`
-  - `index.html` is the app (currently **v10**). Edit this file directly.
+  - `index.html` is the app (currently **v11**). Edit this file directly.
   - `presets/` holds exported preset JSON backups (`distort-press-presets*.json`).
 - **Git:** linked to `https://github.com/geddi-goods/distort-press`, branch `main`. Last commit on 2026-12-10 was "svg export" (v10), already pushed.
 - **Deploy:** Vercel deploys automatically from GitHub `main`. Ivan commits and pushes with **GitHub Desktop**. Leave `.DS_Store` unticked when committing.
@@ -16,10 +16,10 @@ Distort Press is a single-file web tool for print and glitch-style monochrome im
 
 ## How to work here
 - Edit `index.html` in place. In this folder it must always be named `index.html`, because that's the file Vercel serves.
-- If Ivan wants a standalone copy of a version, name it `index-image-dis[version].html` (e.g. `index-image-dis11.html`). The next version is **v11**.
+- If Ivan wants a standalone copy of a version, name it `index-image-dis[version].html` (e.g. `index-image-dis12.html`). The next version is **v12**.
 - Keep it a single self-contained file: no build step, no extra JS/CSS files. three.js r170 is the only outside dependency, and it loads from jsDelivr when 3D is first used.
 - Keep the look: light interface (#EEEEEE background, #1D1D1B text/ink), straight corners, ES Allianz for all interface text.
-- Don't change the localStorage format for presets and stacks without a migration, so saved presets keep working.
+- Don't change the localStorage format for presets and stacks without a migration, so saved presets keep working. Presets use the v10 layer format (no pictures); the session save (`distort-press-v2`) adds `img`, `pos` and `clip` per layer, and saves without them are migrated on load.
 - Syntax-check the script after an edit, and render the page to test it if you can, before handing it over.
 - After a change, say what changed and remind Ivan to commit and push in GitHub Desktop. Don't commit or push yourself unless he asks.
 - Update the version history below when a version is finished.
@@ -33,12 +33,14 @@ Distort Press is a single-file web tool for print and glitch-style monochrome im
 - **v7:** SVG extrude, 3D relief, and SVG as a flat image. Make 3D relief from any image.
 - **v8:** light interface, ES Allianz, and the DP logo as the sample image, all embedded.
 - **v9:** kaleidoscope effect (4-block mirrored, pinwheel, radial 4–32) and a brush (tips, symmetry, pressure, undo/redo). Paint is stored as vectors under the effects.
-- **v10 (current):** Output folder button (saves into `<folder>/<YYYY-MM-DD>/`, Chrome/Edge only), Export SVG (traced vector, 1–6 tones), Canvas section (shape, size 64–6000 px, fit/fill/stretch, scale, move, empty area), and view zoom (− / Fit / +, ⌘-scroll, pinch, + − 0 keys).
+- **v10:** Output folder button (saves into `<folder>/<YYYY-MM-DD>/`, Chrome/Edge only), Export SVG (traced vector, 1–6 tones), Canvas section (shape, size 64–6000 px, fit/fill/stretch, scale, move, empty area), and view zoom (− / Fit / +, ⌘-scroll, pinch, + − 0 keys).
+- **v11 (current):** collage. Every layer holds its own picture (transparency kept) or blank paper, with Fit, Scale, Move, Rotate and Clip to picture under the selected layer. Added images each become a new layer (the first one replaces the sample). Click a picture to select it, drag to move, Alt-scroll to scale, Shift-drag for one underneath. Layers that share a picture move together. Paint goes on the selected layer. Presets apply to the selected picture's layers only. Clear picture (per layer) and Clear canvas (all pictures) buttons; Brush "Blank page" removed. Pictures are saved in IndexedDB and come back after a reload. Make 3D relief moved to the top of the panel next to Back to image.
 
 ## Known limits
 - Text in loaded SVGs must be converted to outlines. Gradients, filters and embedded images in SVGs are ignored.
-- Loaded 3D models and brush paint are lost on reload (brush settings are kept).
+- Loaded 3D models and brush paint are lost on reload (brush settings and pictures are kept). Pictures are kept per browser, not in presets or exported preset files.
 - Brush paint is stored relative to the canvas, so changing the canvas shape stretches existing paint.
-- Canvas settings don't apply in 3D, which uses its own Frame setting.
-- Heavy effect stacks make spinning and painting choppy.
+- Canvas settings don't apply in 3D, which uses its own Frame setting. In 3D every layer uses the 3D view, not its own picture.
+- With Clip to picture on, effects that move pixels (wave, liquify, kaleidoscope) are cut off at the picture's edge. Turn Clip off to let them spread over the canvas.
+- Heavy effect stacks make spinning and painting choppy; each picture layer adds its own processing.
 - ES Allianz has only one weight.
