@@ -170,35 +170,24 @@ input[type=range]{accent-color:var(--accent)}
   .panel{overflow:visible}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* ---------- v12 guest book mode (?guest): draw, pick a print, send ---------- */
+/* ---------- v12 guest book mode (?guest): one white sheet, a line of text on top, the prints below ---------- */
 .ghead,.gfoot{display:none}
+html.guest,html.guest body{background:#FFFFFF;padding:0;overflow:hidden}
 html.guest .top,html.guest .panel,html.guest .stagebar{display:none!important}
-html.guest .app{height:100%;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-html.guest .ghead,html.guest .gfoot,html.guest .work{min-width:0}
-html.guest .work{grid-template-columns:minmax(0,1fr);padding-bottom:0;gap:0}
-html.guest .stage{height:auto;min-height:0}
-html.guest .wrap{padding:clamp(10px,2.5vw,24px)}
-html.guest #view{box-shadow:0 18px 40px -28px rgba(0,0,0,.45)}
-html.guest .ghead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-block:14px 12px}
-.ghead .gt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ghead .logo svg{height:22px}
-.ghead h1{margin:6px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4.4vw,34px);line-height:1.05;letter-spacing:-.01em}
-.ghead p{margin:0;font-size:13px;color:var(--muted)}
-html.guest .gfoot{display:flex;flex-direction:column;gap:10px;padding-block:12px calc(14px + env(safe-area-inset-bottom,0px))}
-.gtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.gtools .seg{display:inline-flex}
-.gtools .seg .btn+.btn{margin-left:-1px}
-.gsize{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-.gsize input{width:110px;margin:0}
-.glooks{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
-.glooks .chip{flex:none;padding:7px 12px;font-size:13px}
-.glooks .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.gsend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.gsend .btn.primary{padding:11px 22px;font-size:15px}
-.gsend p{margin:0;font-size:11px;color:var(--muted);flex:1;min-width:180px}
-.glabel{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.gdone{display:grid;place-items:center;text-align:center;gap:6px;padding:18px 0}
-.gdone strong{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4vw,30px)}
+html.guest .app,html.guest .work{display:block;height:100%;padding:0}
+html.guest .stage{height:100%;min-height:0;border-radius:0;background:#FFFFFF}
+html.guest .wrap{padding:0;overflow:hidden;height:100%}
+html.guest #view{outline:0;background:#FFFFFF}
+html.guest .ghead,html.guest .gfoot{display:block;position:fixed;left:12px;right:12px;z-index:5;text-align:center;pointer-events:none;font-family:var(--f-ui)}
+html.guest .ghead{top:calc(18px + env(safe-area-inset-top,0px))}
+html.guest .gfoot{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.gline{display:inline-block;margin:0;font-size:14px;line-height:1.3;color:var(--fg);pointer-events:auto}
+.glink{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.glink:disabled{cursor:default;opacity:.4}
+.glooks{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;max-width:760px;pointer-events:auto;font-size:11px;line-height:1.3}
+.glooks button{appearance:none;border:0;background:none;padding:4px 0;font:inherit;color:var(--muted);cursor:pointer;white-space:nowrap}
+.glooks button:hover{color:var(--fg)}
+.glooks button[aria-pressed=true]{color:var(--fg);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .ghp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 </style>
@@ -245,14 +234,7 @@ html.guest .gfoot{display:flex;flex-direction:column;gap:10px;padding-block:12px
     </div>
   </header>
 
-  <header class="ghead" id="gHead">
-    <div class="gt">
-      <span class="logo" id="gLogo" role="img" aria-label="Distort Press"></span>
-      <h1>Sign the guest book</h1>
-      <p>Draw something, pick a print, send it.</p>
-    </div>
-    <button class="btn ghost" id="gSkip" type="button">Skip</button>
-  </header>
+  <header class="ghead" id="gHead"><p class="gline" id="gLine"><button class="glink" id="gSend" type="button">Sign</button> the guest book or <button class="glink" id="gSkip" type="button">Skip</button></p></header>
   <main class="work">
     <section class="stage" id="stage">
       <div class="wrap" id="wrap">
@@ -403,24 +385,7 @@ html.guest .gfoot{display:flex;flex-direction:column;gap:10px;padding-block:12px
       </section>
     </aside>
   </main>
-  <footer class="gfoot" id="gFoot">
-    <div id="gForm" style="display:contents">
-      <div class="gtools">
-        <span class="seg" role="group" aria-label="Brush"><button class="btn small" id="gPen" type="button" aria-pressed="true">Pen</button><button class="btn small" id="gErase" type="button" aria-pressed="false">Eraser</button></span>
-        <label class="gsize">Size <input type="range" id="gSize" min="4" max="90" step="1" value="22"></label>
-        <button class="btn small ghost" id="gUndo" type="button">Undo</button>
-        <button class="btn small ghost" id="gClear" type="button">Clear</button>
-      </div>
-      <span class="glabel">Print</span>
-      <div class="glooks" id="gLooks" role="group" aria-label="Print style"></div>
-      <div class="gsend">
-        <button class="btn primary" id="gSend" type="button">Send</button>
-        <p>Your drawing is emailed to Geddi Goods. Nothing else about you is saved.</p>
-        <label class="ghp" aria-hidden="true">Leave empty <input id="gHp" tabindex="-1" autocomplete="off"></label>
-      </div>
-    </div>
-    <div class="gdone" id="gDone" hidden><strong>Thank you!</strong><span class="hint">Your drawing is on its way.</span></div>
-  </footer>
+  <footer class="gfoot" id="gFoot"><div class="glooks" id="gLooks" role="group" aria-label="Print"></div><label class="ghp" aria-hidden="true">Leave empty <input id="gHp" tabindex="-1" autocomplete="off"></label></footer>
 </div>
 
 <div class="overlay" id="overlay" hidden>
@@ -1026,7 +991,7 @@ async function makeRelief(name,pic){if(booting)return;const p=pic||picOf(curLaye
   if(!c){const m=1600,s=Math.min(1,m/Math.max(from.width,from.height));c=mkCanvas(Math.max(1,Math.round(from.width*s)),Math.max(1,Math.round(from.height*s)));
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(from,0,0,c.width,c.height)}
   m3.kind='relief';m3.relief=c;m3.reliefCut=!!cut;m3.name=name||(p?'Relief · '+p.name:'Relief · canvas');
-  if(buildRelief())toast('Relief made. Tilt it and move the light to bring out the depth.');else m3.kind='model'}
+  if(buildRelief()){if(!GUEST)toast('Relief made. Tilt it and move the light to bring out the depth.')}else m3.kind='model'}
 let svgPending=null;
 function askSVG(file,replace=null){file.text().then(text=>{svgPending={text,name:file.name,replace};$('#svgAskName').textContent=file.name;$('#svgAsk').hidden=false;
     $('#svgAsk [data-svg="extrude"]').focus()}).catch(()=>toast('Could not read that SVG.'))}
@@ -1368,11 +1333,10 @@ view.addEventListener('pointerleave',()=>{if(!curStroke){hover=null;drawOv()}});
 document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName;
   if(tag==='TEXTAREA'||tag==='SELECT'||(tag==='INPUT'&&!/^(range|checkbox|color|file)$/.test(t.type))||(t&&t.isContentEditable))return;
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='z'){if(e.shiftKey?!fut.length:!hist.length)return;e.preventDefault();e.shiftKey?redo():undo();return}
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.metaKey||e.ctrlKey||e.altKey||GUEST)return;
   if(e.key==='+'||e.key==='='){e.preventDefault();setVZ(vz*1.25);return}
   if(e.key==='-'||e.key==='_'){e.preventDefault();setVZ(vz/1.25);return}
   if(e.key==='0'){e.preventDefault();setVZ(1);return}
-  if(GUEST)return;
   if(e.key==='b'||e.key==='B'){e.preventDefault();setBrush(!brush.on)}
   else if(brush.on&&(e.key==='['||e.key===']')){e.preventDefault();brush.size=clamp(brush.size+(e.key===']'?1:-1)*Math.max(1,Math.round(brush.size*.15)),1,250);syncBrush();saveBrush();drawOv()}});
 
@@ -1695,42 +1659,56 @@ wrap.addEventListener('scroll',()=>{if(brush.on)drawOv()});
 
 /* ---------- v12 guest book ---------- */
 /* ---------- v12 guest book ----------
-   Opened as index.html?guest, usually inside a full-screen frame on another site. The guest draws on blank paper,
-   picks one of the prints below and presses Send. The picture goes to /api/guestbook, which emails it.
+   Opened as index.html?guest, usually inside a full-screen frame on another site. One white sheet fills the window:
+   the guest draws on it, picks a print (or 3D relief) and presses Sign. The picture goes to /api/guestbook, which emails it.
    The page tells the site around it what happened with postMessage: {source:'distort-press-guestbook', type:'ready'|'signed'|'skip'}. */
-const GUEST_LOOKS=['Cloud dots','Typewriter','Signal loss','Cross-stitch','Photocopy','Wavy dither','Liquid engrave','Night fax','Kaleidoscope','4-block print'];
+/* the first one is where a guest starts, so it must leave a blank sheet white */
+const GUEST_LOOKS=['Typewriter','Signal loss','Cross-stitch','Photocopy','Wavy dither','Liquid engrave','Kaleidoscope','4-block print','Cloud dots'];
+const GUEST_RELIEF='3D relief';
+const RELIEF_LOOK=look('#1d1d1b','#ffffff',0,[lay('Relief',[['tone',{contrast:8}]])]);
 const GUEST_SIZE=1200;
 const gTell=type=>{try{if(window.parent!==window)window.parent.postMessage({source:'distort-press-guestbook',type},'*')}catch(e){}};
-let gLook='';
+let gLook='',gLooks=[],gStash=null;
+const gDrawn=()=>!!gStash||state.layers.some(l=>l.strokes.some(s=>s.tone!=='erase'));
+/* the sheet takes the window's shape, 1200 px on its long side */
+function gSheet(){const W=Math.max(1,innerWidth),H=Math.max(1,innerHeight),s=GUEST_SIZE/Math.max(W,H);
+  state.canvas={...CANVAS0(),shape:'custom',w:Math.max(64,Math.round(W*s)),h:Math.max(64,Math.round(H*s))};
+  state.v3.frame=state.canvas.w+':'+state.canvas.h;state.preview=Math.round(clamp(Math.max(W,H),900,1400))}
+function gWhite(){state.paper='#ffffff';state.paperGrain=0;syncColors()}
+function gMark(){$('#gLooks').querySelectorAll('[data-gl]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.gl===gLook)))}
+function gDraw(){exit3D();brush.on=true;syncBrush();drawOv()}
+/* back from relief: the parked drawing returns to the layer being painted on */
+function gUnstash(){if(!gStash)return;const l=paintLayer();if(l){l.strokes=gStash;l.pv++}gStash=null;schedule()}
+async function gPick(name){
+  if(name===GUEST_RELIEF){if(!gDrawn()){toast('Draw something first.');return}
+    if(is3D())return;const prev=gLook;gLook=name;gMark();brush.on=false;syncBrush();drawOv();
+    state.v3={...V3DEF(),frame:state.canvas.w+':'+state.canvas.h,rfDir:'dark',rfHeight:4,rfSmooth:3,rfDetail:480,rfBase:0,rx:12,ry:-8,zoom:1.9,mat:'clay',laz:-45,lel:50,key:2.8,fill:1.25};
+    await makeRelief('Relief');if(!is3D()){gLook=prev;gMark();gDraw();return}
+    const pl=paintLayer();gStash=pl?pl.strokes:[];applyLook(RELIEF_LOOK);gWhite();state.layers.forEach(l=>{l.strokes=[];l.pv++});schedule();return}
+  const p=gLooks.find(q=>q.name===name);if(!p)return;
+  gLook=name;gMark();gDraw();applyLook(p.data);gWhite();gUnstash()}
 function guestBoot(){
-  document.documentElement.classList.add('guest');document.title='Guest book · Distort Press';
-  const lg=$('#logo');if(lg)$('#gLogo').innerHTML=lg.innerHTML;
-  const looks=BUILTIN.filter(p=>GUEST_LOOKS.includes(p.name));
-  state.canvas={...CANVAS0(),shape:'custom',w:GUEST_SIZE,h:GUEST_SIZE};state.preview=900;
-  fromData(JSON.parse(JSON.stringify(looks[0].data)));gLook=looks[0].name;
-  Object.assign(brush,{tip:'round',size:22,tone:'ink',gray:50,op:100,sym:'off',on:true});
-  $('#gLooks').innerHTML=looks.map(p=>`<button class="chip" type="button" data-gl="${esc(p.name)}" aria-pressed="${p.name===gLook}">${esc(p.name)}</button>`).join('');
-  $('#gLooks').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b)return;const p=looks.find(q=>q.name===b.dataset.gl);if(!p)return;
-    gLook=p.name;applyLook(p.data);brush.on=true;syncBrush();
-    $('#gLooks').querySelectorAll('[data-gl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
-  const tool=t=>{brush.tone=t;$('#gPen').setAttribute('aria-pressed',String(t==='ink'));$('#gErase').setAttribute('aria-pressed',String(t==='erase'));syncBrush();drawOv()};
-  $('#gPen').addEventListener('click',()=>tool('ink'));$('#gErase').addEventListener('click',()=>tool('erase'));
-  $('#gSize').addEventListener('input',e=>{brush.size=+e.target.value;syncBrush();drawOv()});
-  $('#gUndo').addEventListener('click',undo);
-  $('#gClear').addEventListener('click',()=>{const l=paintLayer();if(l&&l.strokes.length)commit(l.uid,[])});
+  document.documentElement.classList.add('guest');document.title='Guest book';
+  gLooks=GUEST_LOOKS.map(n=>BUILTIN.find(p=>p.name===n)).filter(Boolean);gSheet();
+  fromData(JSON.parse(JSON.stringify(gLooks[0].data)));gLook=gLooks[0].name;gWhite();
+  Object.assign(brush,{tip:'round',size:18,tone:'ink',gray:50,op:100,sym:'off',on:true});
+  $('#gLooks').innerHTML=[...gLooks.map(p=>p.name),GUEST_RELIEF].map(n=>`<button type="button" data-gl="${esc(n)}">${esc(n)}</button>`).join('');gMark();
+  $('#gLooks').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(b)gPick(b.dataset.gl)});
   $('#gSkip').addEventListener('click',()=>gTell('skip'));
   $('#gSend').addEventListener('click',guestSend);
+  /* a blank sheet follows the window's shape; once there is a drawing, the white around it hides any difference */
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(gDrawn()||is3D())return;gSheet();srcVer++;syncCanvas();schedule()},200)});
 }
 async function guestSend(){const btn=$('#gSend');if(btn.disabled)return;
-  if(!state.layers.some(l=>l.strokes.some(s=>s.tone!=='erase'))){toast('Draw something first.');return}
-  const done=busy(btn,'Sending…');await new Promise(r=>setTimeout(r,40));
+  if(!gDrawn()){toast('Draw something first.');return}
+  btn.disabled=true;$('#gSkip').disabled=true;await new Promise(r=>setTimeout(r,40));
   try{const img=process(GUEST_SIZE),c=mkCanvas(img.w,img.h);paint(c,img);
     const r=await fetch('/api/guestbook',{method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({image:c.toDataURL('image/png'),look:gLook,website:$('#gHp').value})});
     if(!r.ok)throw new Error('status '+r.status);
-    brush.on=false;syncBrush();drawOv();$('#gForm').hidden=true;$('#gDone').hidden=false;$('#gSkip').hidden=true;
-    setTimeout(()=>gTell('signed'),1800)}
-  catch(e){console.error(e);done();toast('Could not send it. Try again in a moment.')}}
+    brush.on=false;syncBrush();drawOv();$('#gLine').textContent='Thank you';$('#gFoot').hidden=true;
+    setTimeout(()=>gTell('signed'),1600)}
+  catch(e){console.error(e);btn.disabled=false;$('#gSkip').disabled=false;toast('Could not send it. Try again in a moment.')}}
 
 /* ---------- boot ---------- */
 loadUser();buildUser();
