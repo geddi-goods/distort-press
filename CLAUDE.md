@@ -7,7 +7,8 @@ Distort Press is a single-file web tool for print and glitch-style monochrome im
 
 ## Where things are (on Ivan's Mac)
 - **This folder is the source of truth:** `~/Library/CloudStorage/Dropbox/_GEDDI GOODS/web apps/Code/distort-press`
-  - `index.html` is the app (currently **v11**). Edit this file directly.
+  - `index.html` is the app (currently **v12**).
+  - `api/guestbook.js` is a Vercel serverless function that emails guest book drawings through Resend (needs `RESEND_API_KEY` and `GUESTBOOK_TO` in the Vercel project's environment variables). Edit this file directly.
   - `presets/` holds exported preset JSON backups (`distort-press-presets*.json`).
 - **Git:** linked to `https://github.com/geddi-goods/distort-press`, branch `main`. Last commit on 2026-12-10 was "svg export" (v10), already pushed.
 - **Deploy:** Vercel deploys automatically from GitHub `main`. Ivan commits and pushes with **GitHub Desktop**. Leave `.DS_Store` unticked when committing.
@@ -16,8 +17,8 @@ Distort Press is a single-file web tool for print and glitch-style monochrome im
 
 ## How to work here
 - Edit `index.html` in place. In this folder it must always be named `index.html`, because that's the file Vercel serves.
-- If Ivan wants a standalone copy of a version, name it `index-image-dis[version].html` (e.g. `index-image-dis12.html`). The next version is **v12**.
-- Keep it a single self-contained file: no build step, no extra JS/CSS files. three.js r170 is the only outside dependency, and it loads from jsDelivr when 3D is first used.
+- If Ivan wants a standalone copy of a version, name it `index-image-dis[version].html` (e.g. `index-image-dis12.html`). The next version is **v13**.
+- Keep the app a single self-contained file: no build step, no extra JS/CSS files (the only other file is the `api/guestbook.js` function). three.js r170 is the only outside dependency, and it loads from jsDelivr when 3D is first used.
 - Keep the look: light interface (#EEEEEE background, #1D1D1B text/ink), straight corners, ES Allianz for all interface text.
 - Don't change the localStorage format for presets and stacks without a migration, so saved presets keep working. Presets use the v10 layer format (no pictures); the session save (`distort-press-v2`) adds `img`, `pos` and `clip` per layer, and saves without them are migrated on load.
 - Syntax-check the script after an edit, and render the page to test it if you can, before handing it over.
@@ -34,7 +35,9 @@ Distort Press is a single-file web tool for print and glitch-style monochrome im
 - **v8:** light interface, ES Allianz, and the DP logo as the sample image, all embedded.
 - **v9:** kaleidoscope effect (4-block mirrored, pinwheel, radial 4–32) and a brush (tips, symmetry, pressure, undo/redo). Paint is stored as vectors under the effects.
 - **v10:** Output folder button (saves into `<folder>/<YYYY-MM-DD>/`, Chrome/Edge only), Export SVG (traced vector, 1–6 tones), Canvas section (shape, size 64–6000 px, fit/fill/stretch, scale, move, empty area), and view zoom (− / Fit / +, ⌘-scroll, pinch, + − 0 keys).
-- **v11 (current):** collage. Every layer holds its own picture (transparency kept) or blank paper, with Fit, Scale, Move, Rotate and Clip to picture under the selected layer. Added images each become a new layer (the first one replaces the sample). Click a picture to select it, drag to move, Alt-scroll to scale, Shift-drag for one underneath. Layers that share a picture move together. Paint goes on the selected layer. Presets apply to the selected picture's layers only. Clear picture (per layer) and Clear canvas (all pictures) buttons; Brush "Blank page" removed. Pictures are saved in IndexedDB and come back after a reload. Make 3D relief moved to the top of the panel next to Back to image.
+- **v11:** collage. Every layer holds its own picture (transparency kept) or blank paper, with Fit, Scale, Move, Rotate and Clip to picture under the selected layer. Added images each become a new layer (the first one replaces the sample). Click a picture to select it, drag to move, Alt-scroll to scale, Shift-drag for one underneath. Layers that share a picture move together. Paint goes on the selected layer. Presets apply to the selected picture's layers only. Clear picture (per layer) and Clear canvas (all pictures) buttons; Brush "Blank page" removed. Pictures are saved in IndexedDB and come back after a reload. Make 3D relief moved to the top of the panel next to Back to image.
+
+- **v12 (current):** guest book mode. `index.html?guest` hides the workbench and shows: draw on blank paper (pen, eraser, size, undo, clear), pick one of the built-in prints (`GUEST_LOOKS`), Send or Skip. Send renders 1200 px and posts it to `/api/guestbook`, which emails it via Resend. Guest mode never reads or writes the saved session. It tells the page around it what happened with `postMessage({source:'distort-press-guestbook', type:'ready'|'signed'|'skip'})`; the Framer component *GuestbookGate* in Portfolio '26 listens for that.
 
 ## Known limits
 - Text in loaded SVGs must be converted to outlines. Gradients, filters and embedded images in SVGs are ignored.

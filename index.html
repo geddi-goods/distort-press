@@ -170,6 +170,37 @@ input[type=range]{accent-color:var(--accent)}
   .panel{overflow:visible}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- v12 guest book mode (?guest): draw, pick a print, send ---------- */
+.ghead,.gfoot{display:none}
+html.guest .top,html.guest .panel,html.guest .stagebar{display:none!important}
+html.guest .app{height:100%;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+html.guest .ghead,html.guest .gfoot,html.guest .work{min-width:0}
+html.guest .work{grid-template-columns:minmax(0,1fr);padding-bottom:0;gap:0}
+html.guest .stage{height:auto;min-height:0}
+html.guest .wrap{padding:clamp(10px,2.5vw,24px)}
+html.guest #view{box-shadow:0 18px 40px -28px rgba(0,0,0,.45)}
+html.guest .ghead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-block:14px 12px}
+.ghead .gt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ghead .logo svg{height:22px}
+.ghead h1{margin:6px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4.4vw,34px);line-height:1.05;letter-spacing:-.01em}
+.ghead p{margin:0;font-size:13px;color:var(--muted)}
+html.guest .gfoot{display:flex;flex-direction:column;gap:10px;padding-block:12px calc(14px + env(safe-area-inset-bottom,0px))}
+.gtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gtools .seg{display:inline-flex}
+.gtools .seg .btn+.btn{margin-left:-1px}
+.gsize{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.gsize input{width:110px;margin:0}
+.glooks{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.glooks .chip{flex:none;padding:7px 12px;font-size:13px}
+.glooks .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gsend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gsend .btn.primary{padding:11px 22px;font-size:15px}
+.gsend p{margin:0;font-size:11px;color:var(--muted);flex:1;min-width:180px}
+.glabel{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gdone{display:grid;place-items:center;text-align:center;gap:6px;padding:18px 0}
+.gdone strong{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4vw,30px)}
+.ghp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
 </style>
 
 </head>
@@ -214,6 +245,14 @@ input[type=range]{accent-color:var(--accent)}
     </div>
   </header>
 
+  <header class="ghead" id="gHead">
+    <div class="gt">
+      <span class="logo" id="gLogo" role="img" aria-label="Distort Press"></span>
+      <h1>Sign the guest book</h1>
+      <p>Draw something, pick a print, send it.</p>
+    </div>
+    <button class="btn ghost" id="gSkip" type="button">Skip</button>
+  </header>
   <main class="work">
     <section class="stage" id="stage">
       <div class="wrap" id="wrap">
@@ -364,6 +403,24 @@ input[type=range]{accent-color:var(--accent)}
       </section>
     </aside>
   </main>
+  <footer class="gfoot" id="gFoot">
+    <div id="gForm" style="display:contents">
+      <div class="gtools">
+        <span class="seg" role="group" aria-label="Brush"><button class="btn small" id="gPen" type="button" aria-pressed="true">Pen</button><button class="btn small" id="gErase" type="button" aria-pressed="false">Eraser</button></span>
+        <label class="gsize">Size <input type="range" id="gSize" min="4" max="90" step="1" value="22"></label>
+        <button class="btn small ghost" id="gUndo" type="button">Undo</button>
+        <button class="btn small ghost" id="gClear" type="button">Clear</button>
+      </div>
+      <span class="glabel">Print</span>
+      <div class="glooks" id="gLooks" role="group" aria-label="Print style"></div>
+      <div class="gsend">
+        <button class="btn primary" id="gSend" type="button">Send</button>
+        <p>Your drawing is emailed to Geddi Goods. Nothing else about you is saved.</p>
+        <label class="ghp" aria-hidden="true">Leave empty <input id="gHp" tabindex="-1" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="gdone" id="gDone" hidden><strong>Thank you!</strong><span class="hint">Your drawing is on its way.</span></div>
+  </footer>
 </div>
 
 <div class="overlay" id="overlay" hidden>
@@ -781,8 +838,10 @@ function applyLook(d){d=JSON.parse(JSON.stringify(d));const L=state.layers,cur=c
   syncColors();buildAll();sync3D();if(m3.active){if(m3.kind!=='model')rebuild();applyMat();srcVer++}save();schedule()}
 
 const KEY='distort-press-v2',UKEY='distort-press-presets-v1';
+/* v12: ?guest turns the app into a guest book (draw, pick a print, send). Guest mode never reads or writes the saved session. */
+const GUEST=(()=>{try{return new URLSearchParams(location.search).has('guest')}catch(e){return false}})();
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
-function saveNow(){if(!booting)gcPics();try{localStorage.setItem(KEY,JSON.stringify({data:toData(),preview:state.preview,exportSize:state.exportSize,canvas:state.canvas,svgOpt:state.svgOpt}))}catch(e){}}
+function saveNow(){if(GUEST)return;if(!booting)gcPics();try{localStorage.setItem(KEY,JSON.stringify({data:toData(),preview:state.preview,exportSize:state.exportSize,canvas:state.canvas,svgOpt:state.svgOpt}))}catch(e){}}
 function load(){try{let s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(!s){const old=JSON.parse(localStorage.getItem('distort-press-v1')||'null');
       if(old&&Array.isArray(old.stack))s={data:{ink:old.ink,paper:old.paper,grain:old.paperGrain,layers:[{name:'Layer 1',stack:old.stack}],global:[]},preview:old.preview,exportSize:old.exportSize}}
@@ -1085,7 +1144,7 @@ const BKEY='distort-press-brush-v1';
 const brush={on:false,tip:'round',size:24,tone:'ink',gray:50,op:100,sym:'off'};
 try{const b=JSON.parse(localStorage.getItem(BKEY)||'{}');if(b&&typeof b==='object')Object.assign(brush,b);brush.on=false}catch(e){}
 let hist=[],fut=[],curStroke=null;
-function saveBrush(){try{const{on,...b}=brush;localStorage.setItem(BKEY,JSON.stringify(b))}catch(e){}}
+function saveBrush(){if(GUEST)return;try{const{on,...b}=brush;localStorage.setItem(BKEY,JSON.stringify(b))}catch(e){}}
 /* the copies a symmetry makes, as canvas transforms around the centre of a w×h frame */
 function symMats(sym,w,h){const cx=w/2,cy=h/2,M=[],add=(a,b,c,d)=>M.push([a,b,c,d,cx-a*cx-c*cy,cy-b*cx-d*cy]);add(1,0,0,1);
   if(sym==='h')add(-1,0,0,1);
@@ -1313,6 +1372,7 @@ document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName;
   if(e.key==='+'||e.key==='='){e.preventDefault();setVZ(vz*1.25);return}
   if(e.key==='-'||e.key==='_'){e.preventDefault();setVZ(vz/1.25);return}
   if(e.key==='0'){e.preventDefault();setVZ(1);return}
+  if(GUEST)return;
   if(e.key==='b'||e.key==='B'){e.preventDefault();setBrush(!brush.on)}
   else if(brush.on&&(e.key==='['||e.key===']')){e.preventDefault();brush.size=clamp(brush.size+(e.key===']'?1:-1)*Math.max(1,Math.round(brush.size*.15)),1,250);syncBrush();saveBrush();drawOv()}});
 
@@ -1633,11 +1693,51 @@ $('#zFit').addEventListener('click',()=>setVZ(1));
 wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setVZ(vz*Math.exp(-e.deltaY*.01))},{passive:false});
 wrap.addEventListener('scroll',()=>{if(brush.on)drawOv()});
 
+/* ---------- v12 guest book ---------- */
+/* ---------- v12 guest book ----------
+   Opened as index.html?guest, usually inside a full-screen frame on another site. The guest draws on blank paper,
+   picks one of the prints below and presses Send. The picture goes to /api/guestbook, which emails it.
+   The page tells the site around it what happened with postMessage: {source:'distort-press-guestbook', type:'ready'|'signed'|'skip'}. */
+const GUEST_LOOKS=['Cloud dots','Typewriter','Signal loss','Cross-stitch','Photocopy','Wavy dither','Liquid engrave','Night fax','Kaleidoscope','4-block print'];
+const GUEST_SIZE=1200;
+const gTell=type=>{try{if(window.parent!==window)window.parent.postMessage({source:'distort-press-guestbook',type},'*')}catch(e){}};
+let gLook='';
+function guestBoot(){
+  document.documentElement.classList.add('guest');document.title='Guest book · Distort Press';
+  const lg=$('#logo');if(lg)$('#gLogo').innerHTML=lg.innerHTML;
+  const looks=BUILTIN.filter(p=>GUEST_LOOKS.includes(p.name));
+  state.canvas={...CANVAS0(),shape:'custom',w:GUEST_SIZE,h:GUEST_SIZE};state.preview=900;
+  fromData(JSON.parse(JSON.stringify(looks[0].data)));gLook=looks[0].name;
+  Object.assign(brush,{tip:'round',size:22,tone:'ink',gray:50,op:100,sym:'off',on:true});
+  $('#gLooks').innerHTML=looks.map(p=>`<button class="chip" type="button" data-gl="${esc(p.name)}" aria-pressed="${p.name===gLook}">${esc(p.name)}</button>`).join('');
+  $('#gLooks').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b)return;const p=looks.find(q=>q.name===b.dataset.gl);if(!p)return;
+    gLook=p.name;applyLook(p.data);brush.on=true;syncBrush();
+    $('#gLooks').querySelectorAll('[data-gl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  const tool=t=>{brush.tone=t;$('#gPen').setAttribute('aria-pressed',String(t==='ink'));$('#gErase').setAttribute('aria-pressed',String(t==='erase'));syncBrush();drawOv()};
+  $('#gPen').addEventListener('click',()=>tool('ink'));$('#gErase').addEventListener('click',()=>tool('erase'));
+  $('#gSize').addEventListener('input',e=>{brush.size=+e.target.value;syncBrush();drawOv()});
+  $('#gUndo').addEventListener('click',undo);
+  $('#gClear').addEventListener('click',()=>{const l=paintLayer();if(l&&l.strokes.length)commit(l.uid,[])});
+  $('#gSkip').addEventListener('click',()=>gTell('skip'));
+  $('#gSend').addEventListener('click',guestSend);
+}
+async function guestSend(){const btn=$('#gSend');if(btn.disabled)return;
+  if(!state.layers.some(l=>l.strokes.some(s=>s.tone!=='erase'))){toast('Draw something first.');return}
+  const done=busy(btn,'Sending…');await new Promise(r=>setTimeout(r,40));
+  try{const img=process(GUEST_SIZE),c=mkCanvas(img.w,img.h);paint(c,img);
+    const r=await fetch('/api/guestbook',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({image:c.toDataURL('image/png'),look:gLook,website:$('#gHp').value})});
+    if(!r.ok)throw new Error('status '+r.status);
+    brush.on=false;syncBrush();drawOv();$('#gForm').hidden=true;$('#gDone').hidden=false;$('#gSkip').hidden=true;
+    setTimeout(()=>gTell('signed'),1800)}
+  catch(e){console.error(e);done();toast('Could not send it. Try again in a moment.')}}
+
 /* ---------- boot ---------- */
 loadUser();buildUser();
-if(!load()){fromData(JSON.parse(JSON.stringify(BUILTIN[0].data)));state.layers.forEach(l=>l.img='sample')}
+if(GUEST)guestBoot();
+else if(!load()){fromData(JSON.parse(JSON.stringify(BUILTIN[0].data)));state.layers.forEach(l=>l.img='sample')}
 syncColors();sync3D();syncBrush();syncFolder();show3D();buildAll();
-restorePics().finally(()=>{booting=false;syncCanvas();buildAll();schedule()});
+restorePics().finally(()=>{booting=false;syncCanvas();buildAll();schedule();if(GUEST){setVZ(1);drawOv();gTell('ready')}});
 if(document.fonts&&document.fonts.load){document.fonts.load('700 20px "Courier Prime"').then(()=>schedule()).catch(()=>{})}
 })();
 </script>
