@@ -186,6 +186,7 @@ html.guest .ghead{display:block;position:fixed;z-index:5;top:calc(9px + env(safe
 .gline,.glooks{pointer-events:auto}
 .glink{appearance:none;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
 .glink:disabled{cursor:default;opacity:.4}
+.gnote{color:#9C9C9C}
 .glooks{display:flex;flex-direction:column;align-items:flex-start}
 .glooks button{appearance:none;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;line-height:inherit;color:inherit;cursor:pointer;text-align:left}
 .glooks button:hover,.glooks button[aria-pressed=true]{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
@@ -243,6 +244,8 @@ html.guest .ghead{display:block;position:fixed;z-index:5;top:calc(9px + env(safe
     <div class="glooks" id="gLooks" role="group" aria-label="Print"></div>
     <div class="gsp" id="gGap2"></div>
     <p class="gline" id="gClearRow"><button class="glink" id="gClear" type="button">Clear</button></p>
+    <div class="gsp" id="gGap3"></div>
+    <p class="gnote" id="gNote">Your drawing is shown on the guest wall<br>with the city, device and time it was sent from.</p>
   </header>
   <main class="work">
     <section class="stage" id="stage">
@@ -1714,14 +1717,17 @@ function guestBoot(){
 /* Clear: a blank white sheet to start over. From 3D relief it goes back to the first print. ⌘Z brings the drawing back. */
 function gClear(){if(is3D()||gStash){gStash=null;gLook=gLooks[0].name;gMark();gDraw();applyLook(gLooks[0].data);gWhite()}
   state.layers.forEach(l=>{if(l.strokes.length)commit(l.uid,[])});gSync();schedule()}
+/* a light copy for the guest wall: 640 px on the long side, JPEG on white */
+function gThumb(c){const s=Math.min(1,640/Math.max(c.width,c.height)),t=mkCanvas(Math.round(c.width*s),Math.round(c.height*s)),x=t.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,t.width,t.height);x.imageSmoothingQuality='high';x.drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.86)}
 async function guestSend(){const btn=$('#gSend');if(btn.disabled)return;
   if(!gDrawn()){toast('Draw something first.');return}
   btn.disabled=true;$('#gSkip').disabled=true;await new Promise(r=>setTimeout(r,40));
   try{const img=process(GUEST_SIZE),c=mkCanvas(img.w,img.h);paint(c,img);
     const r=await fetch('/api/guestbook',{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({image:c.toDataURL('image/png'),look:gLook,website:$('#gHp').value})});
+      body:JSON.stringify({image:c.toDataURL('image/png'),thumb:gThumb(c),look:gLook,website:$('#gHp').value})});
     if(!r.ok)throw new Error('status '+r.status);
-    brush.on=false;syncBrush();drawOv();$('#gLine').textContent='Thank you';$('#gLooks').hidden=true;$('#gGap').hidden=true;$('#gGap2').hidden=true;$('#gClearRow').hidden=true;
+    brush.on=false;syncBrush();drawOv();$('#gLine').textContent='Thank you';$('#gLooks').hidden=true;$('#gGap').hidden=true;$('#gGap2').hidden=true;$('#gClearRow').hidden=true;$('#gGap3').hidden=true;$('#gNote').hidden=true;
     setTimeout(()=>gTell('signed'),1600)}
   catch(e){console.error(e);btn.disabled=false;$('#gSkip').disabled=false;toast('Could not send it. Try again in a moment.')}}
 

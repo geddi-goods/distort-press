@@ -1,0 +1,8 @@
+{
+  "name": "distort-press",
+  "private": true,
+  "description": "Distort Press (index.html, no build step) and its guest book functions in api/.",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
+}
