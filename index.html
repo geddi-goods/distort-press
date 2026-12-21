@@ -241,6 +241,8 @@ html.guest .ghead{display:block;position:fixed;z-index:5;top:calc(9px + env(safe
     <p class="gline" id="gLine"><span id="gAsk">Sign the guest book</span><button class="glink" id="gSend" type="button" hidden>Send</button> or <button class="glink" id="gSkip" type="button">Skip to portfolio</button></p>
     <div class="gsp" id="gGap"></div>
     <div class="glooks" id="gLooks" role="group" aria-label="Print"></div>
+    <div class="gsp" id="gGap2"></div>
+    <p class="gline" id="gClearRow"><button class="glink" id="gClear" type="button">Clear</button></p>
   </header>
   <main class="work">
     <section class="stage" id="stage">
@@ -1704,10 +1706,14 @@ function guestBoot(){
   $('#gLooks').innerHTML=[...gLooks.map(p=>p.name),GUEST_RELIEF].map(n=>`<button type="button" data-gl="${esc(n)}">${esc(n)}</button>`).join('');gMark();
   $('#gLooks').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(b)gPick(b.dataset.gl)});
   $('#gSkip').addEventListener('click',()=>gTell('skip'));
+  $('#gClear').addEventListener('click',gClear);
   $('#gSend').addEventListener('click',guestSend);
   /* a blank sheet follows the window's shape; once there is a drawing, the white around it hides any difference */
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(gDrawn()||is3D())return;gSheet();srcVer++;syncCanvas();schedule()},200)});
 }
+/* Clear: a blank white sheet to start over. From 3D relief it goes back to the first print. ⌘Z brings the drawing back. */
+function gClear(){if(is3D()||gStash){gStash=null;gLook=gLooks[0].name;gMark();gDraw();applyLook(gLooks[0].data);gWhite()}
+  state.layers.forEach(l=>{if(l.strokes.length)commit(l.uid,[])});gSync();schedule()}
 async function guestSend(){const btn=$('#gSend');if(btn.disabled)return;
   if(!gDrawn()){toast('Draw something first.');return}
   btn.disabled=true;$('#gSkip').disabled=true;await new Promise(r=>setTimeout(r,40));
@@ -1715,7 +1721,7 @@ async function guestSend(){const btn=$('#gSend');if(btn.disabled)return;
     const r=await fetch('/api/guestbook',{method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({image:c.toDataURL('image/png'),look:gLook,website:$('#gHp').value})});
     if(!r.ok)throw new Error('status '+r.status);
-    brush.on=false;syncBrush();drawOv();$('#gLine').textContent='Thank you';$('#gLooks').hidden=true;$('#gGap').hidden=true;
+    brush.on=false;syncBrush();drawOv();$('#gLine').textContent='Thank you';$('#gLooks').hidden=true;$('#gGap').hidden=true;$('#gGap2').hidden=true;$('#gClearRow').hidden=true;
     setTimeout(()=>gTell('signed'),1600)}
   catch(e){console.error(e);btn.disabled=false;$('#gSkip').disabled=false;toast('Could not send it. Try again in a moment.')}}
 
