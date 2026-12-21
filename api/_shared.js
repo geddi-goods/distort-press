@@ -43,4 +43,7 @@ function deviceFrom(ua) {
 
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-module.exports = { sign, validSig, placeFrom, deviceFrom, esc };
+/* A Blob store is connected: new stores add BLOB_STORE_ID (reached with Vercel's OIDC sign-in), older ones BLOB_READ_WRITE_TOKEN. */
+const hasBlob = () => !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+
+module.exports = { sign, validSig, placeFrom, deviceFrom, esc, hasBlob };

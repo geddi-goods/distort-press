@@ -2,12 +2,14 @@
    { items: [{ id, image, time, city, country, countryCode, timeZone, device, browser, look }] }.
    Read by the GuestWall component on geddigoods.com, so any site may read it (it holds only what the wall shows). */
 
+const { hasBlob } = require('./_shared');
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(200).json({ items: [], note: 'No Blob store is connected yet' });
+  if (!hasBlob()) return res.status(200).json({ items: [], note: 'No Blob store is connected yet' });
 
   const limit = Math.max(1, Math.min(500, parseInt(req.query && req.query.limit, 10) || 100));
   const { list } = require('@vercel/blob');

@@ -13,7 +13,7 @@ Distort Press is a single-file web tool for print and glitch-style monochrome im
     - `guestbook-list.js`: the guest wall feed, newest first (`?limit=`), open to any site, cached 30 s.
     - `guestbook-remove.js`: the remove link; deletes that drawing's files.
     - `_shared.js`: helpers (signing, place from Vercel's geolocation headers, device from the user agent).
-  - Vercel environment variables: `RESEND_API_KEY` (secret), `GUESTBOOK_TO`, `BLOB_READ_WRITE_TOKEN` (added when a Blob store is connected), optional `GUESTBOOK_FROM`. Edit this file directly.
+  - Vercel environment variables: `RESEND_API_KEY` (secret), `GUESTBOOK_TO`, `BLOB_STORE_ID` (added when a Blob store is connected; reached with Vercel's OIDC sign-in, older stores use `BLOB_READ_WRITE_TOKEN`), optional `GUESTBOOK_FROM`. Edit this file directly.
   - `presets/` holds exported preset JSON backups (`distort-press-presets*.json`).
 - **Git:** linked to `https://github.com/geddi-goods/distort-press`, branch `main`. Last commit on 2026-12-10 was "svg export" (v10), already pushed.
 - **Deploy:** Vercel deploys automatically from GitHub `main`. Ivan commits and pushes with **GitHub Desktop**. Leave `.DS_Store` unticked when committing.

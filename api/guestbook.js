@@ -3,15 +3,16 @@
    Vercel runs this file as a serverless function at /api/guestbook. Environment variables in the Vercel project:
      RESEND_API_KEY         the API key from resend.com (secret)
      GUESTBOOK_TO           the address that receives the drawings (the email the Resend account was made with)
-     BLOB_READ_WRITE_TOKEN  added by Vercel when a Blob store is connected to the project (Storage tab). Without it,
-                            drawings are emailed but not saved, so the wall stays empty.
+     BLOB_STORE_ID          added by Vercel when a Blob store is connected to the project (Storage tab); the store is then
+                            reached with Vercel's built-in sign-in (OIDC). Older stores add BLOB_READ_WRITE_TOKEN instead.
+                            Without either, drawings are emailed but not saved, so the wall stays empty.
    Optional:
      GUESTBOOK_FROM         sender, e.g. "Guest book <guestbook@updates.geddigoods.com>", once that domain is verified in Resend.
 
    Saved per drawing, as two public files in the Blob store under guestbook/: the PNG, and a small JSON with the time,
    rough place (city and country from Vercel's geolocation, never the IP address), device, browser and print. */
 
-const { sign, placeFrom, deviceFrom, esc } = require('./_shared');
+const { sign, placeFrom, deviceFrom, esc, hasBlob } = require('./_shared');
 
 const MAX_BYTES = 3 * 1024 * 1024; // largest PNG accepted (a 1200 px drawing is usually under 2 MB)
 const LIMIT = 5, WINDOW_MS = 10 * 60 * 1000; // at most 5 drawings per visitor per 10 minutes
@@ -27,7 +28,7 @@ function tooMany(ip) {
 }
 
 async function save(id, png, thumb, meta) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  if (!hasBlob()) return null;
   const { put } = require('@vercel/blob');
   const image = await put(`guestbook/${id}.png`, png, { access: 'public', contentType: 'image/png', addRandomSuffix: true });
   // the wall shows a small JPEG copy; the full PNG stays available for anyone who opens a drawing
@@ -88,7 +89,7 @@ module.exports = async (req, res) => {
   const removeUrl = `https://${req.headers.host}/api/guestbook-remove?id=${encodeURIComponent(id)}&sig=${sign(id)}`;
   const wallLine = saved
     ? `<p>It is on the guest wall now. <a href="${esc(removeUrl)}">Remove it from the wall</a></p>`
-    : `<p>It was not saved to the guest wall${process.env.BLOB_READ_WRITE_TOKEN ? ' (saving failed, see the Vercel logs)' : ' (no Blob store is connected yet)'}.</p>`;
+    : `<p>It was not saved to the guest wall${hasBlob() ? ' (saving failed, see the Vercel logs)' : ' (no Blob store is connected yet)'}.</p>`;
 
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
